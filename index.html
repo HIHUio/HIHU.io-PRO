@@ -1694,6 +1694,8 @@
     window.onFirebaseModuleReady = function () {
       setFirebaseStatusBadge('connecting');
       startFirebaseListeners();
+      // Proses token TikTok yang kembali melalui redirect satu-tab setelah Firebase siap.
+      if (typeof processTikTokRedirectPayload === 'function') processTikTokRedirectPayload();
     };
 
     function safeNumber(val, fallback = 0) {
@@ -2301,28 +2303,69 @@
     const TIKTOK_WORKER_LOGIN_URL = 'https://small-sky-4f2b.cakucaku211.workers.dev/login';
     const TIKTOK_WORKER_ORIGIN = 'https://small-sky-4f2b.cakucaku211.workers.dev';
     window.__hihuTikTokProfile = null;
-    let tiktokLoginPopup = null;
     let tiktokLoginInProgress = false;
+    let tiktokRedirectProcessing = false;
 
+    async function finishTikTokAuthentication(data) {
+      if (!data || !data.customToken || !data.user || !data.user.uid) {
+        throw new Error('Data login TikTok tidak lengkap.');
+      }
+      const fb = window.fbRealtime;
+      if (!fb || !fb.ready || !fb.auth || typeof fb.signInTikTokToken !== 'function') {
+        throw new Error('Firebase Authentication belum siap.');
+      }
+      // Profil disiapkan sebelum Firebase memicu onAuthStateChanged.
+      window.__hihuTikTokProfile = data.user;
+      await fb.signInTikTokToken(data.customToken);
+      // completeLogin dijalankan oleh onFirebaseAuthChanged setelah Firebase mengonfirmasi sesi.
+    }
+
+    // Dukungan postMessage tetap tersedia untuk alur popup di browser desktop.
     window.addEventListener('message', async (event) => {
-      if (event.origin !== TIKTOK_WORKER_ORIGIN || event.source !== tiktokLoginPopup) return;
+      if (event.origin !== TIKTOK_WORKER_ORIGIN) return;
       const data = event.data;
-      if (!data || data.type !== 'HIHU_TIKTOK_LOGIN_SUCCESS' || !data.customToken || !data.user?.uid) return;
+      if (!data || data.type !== 'HIHU_TIKTOK_LOGIN_SUCCESS') return;
       try {
-        const fb = window.fbRealtime;
-        if (!fb || !fb.ready || !fb.auth || typeof fb.signInTikTokToken !== 'function') throw new Error('Firebase Authentication belum siap.');
-        window.__hihuTikTokProfile = data.user;
-        const result = await fb.signInTikTokToken(data.customToken);
-        await completeLogin('TikTok', result.user, data.user);
+        await finishTikTokAuthentication(data);
         tiktokLoginInProgress = false;
-        tiktokLoginPopup = null;
       } catch (err) {
         console.error('TikTok sign-in:', err);
-        showToast('Login TikTok gagal menghubungkan akun ke Firebase. Periksa konfigurasi Worker.', 'warn');
         tiktokLoginInProgress = false;
-        tiktokLoginPopup = null;
+        showToast('Login TikTok gagal menghubungkan akun ke Firebase. Coba lagi.', 'warn');
       }
     });
+
+    // Jalur utama Android: token dikirim di URL fragment, bukan query/server request.
+    async function processTikTokRedirectPayload() {
+      if (tiktokRedirectProcessing) return;
+      const hash = window.location.hash || '';
+      if (!hash.startsWith('#hihu_tiktok=')) return;
+      tiktokRedirectProcessing = true;
+
+      let payload;
+      try {
+        payload = JSON.parse(decodeURIComponent(hash.slice('#hihu_tiktok='.length)));
+      } catch (err) {
+        console.error('TikTok redirect payload invalid:', err);
+        history.replaceState(null, document.title, window.location.pathname + window.location.search);
+        tiktokRedirectProcessing = false;
+        showToast('Data pengembalian login TikTok tidak valid. Silakan coba lagi.', 'warn');
+        return;
+      }
+
+      // Bersihkan token dari address bar dan history sesegera mungkin.
+      history.replaceState(null, document.title, window.location.pathname + window.location.search);
+      try {
+        await finishTikTokAuthentication(payload);
+        tiktokLoginInProgress = false;
+      } catch (err) {
+        console.error('TikTok redirect sign-in:', err);
+        tiktokLoginInProgress = false;
+        showToast('Login TikTok gagal menghubungkan akun ke Firebase. Periksa konfigurasi Worker.', 'warn');
+      } finally {
+        tiktokRedirectProcessing = false;
+      }
+    }
 
     async function handleLogin(provider) {
       if (provider === 'Google') {
@@ -2353,27 +2396,10 @@
           showToast('Firebase Authentication belum siap. Coba muat ulang halaman.', 'warn');
           return;
         }
-        const width = 520, height = 720;
-        const left = Math.max(0, Math.round((window.screen.width - width) / 2));
-        const top = Math.max(0, Math.round((window.screen.height - height) / 2));
-        tiktokLoginPopup = window.open(TIKTOK_WORKER_LOGIN_URL, 'hihuio_tiktok_login', `popup=yes,width=${width},height=${height},left=${left},top=${top}`);
-        if (!tiktokLoginPopup) {
-          showToast('Popup TikTok diblokir browser. Izinkan pop-up untuk HIHU.IO lalu coba lagi.', 'warn');
-          return;
-        }
         tiktokLoginInProgress = true;
-        const popupRef = tiktokLoginPopup;
-        const closeWatcher = window.setInterval(() => {
-          if (!popupRef || popupRef.closed) {
-            window.clearInterval(closeWatcher);
-            if (tiktokLoginPopup === popupRef && tiktokLoginInProgress) {
-              tiktokLoginInProgress = false;
-              tiktokLoginPopup = null;
-              showToast('Jendela login TikTok ditutup sebelum selesai.', 'warn');
-            }
-          }
-        }, 500);
-        showToast('Menghubungkan ke TikTok...', 'info');
+        showToast('Membuka login TikTok...', 'info');
+        // Navigasi satu-tab lebih andal di browser Android daripada popup/window.opener.
+        window.location.assign(TIKTOK_WORKER_LOGIN_URL);
         return;
       }
       if (provider === 'Discord') {
@@ -5371,9 +5397,9 @@
 
     // Selalu tampilkan halaman login saat HTML dibuka.
     // Sesi Guest lama tidak boleh melewati halaman login secara otomatis.
-    // Jika akun Google masih tersambung, onAuthStateChanged akan memulihkan
-    // sesi Google dan membuka lobby setelah Firebase mengonfirmasikannya.
-    if (userState.provider !== 'Google') {
+    // Pulihkan sesi Google/TikTok yang sudah dikonfirmasi Firebase.
+    // Login TikTok baru dapat kembali melalui fragment setelah Firebase siap.
+    if (userState.provider !== 'Google' && userState.provider !== 'TikTok') {
       userState.isLoggedIn = false;
       saveUserState(false);
     }
