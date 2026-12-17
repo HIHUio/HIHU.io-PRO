@@ -1,1 +1,65 @@
-
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b14">
+  <title>Terms of Service | HIHU.IO PRO</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 30px 16px;
+      background: #080b14;
+      color: #e8ecf5;
+      font-family: Arial, sans-serif;
+      line-height: 1.8;
+    }
+    main {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 35px;
+      background: #111827;
+      border: 1px solid #26334a;
+      border-radius: 18px;
+    }
+    h1 { color: #62a5ff; font-size: 32px; }
+    h2 { color: #8fc0ff; margin-top: 30px; }
+    p, li { color: #c4ccda; }
+    a { color: #62a5ff; }
+    footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid #26334a;
+      color: #8995a8;
+      font-size: 13px;
+    }
+    @media(max-width: 600px) {
+      main { padding: 22px; }
+      h1 { font-size: 26px; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Terms of Service</h1>
+  <p>Welcome to <strong>HIHU.IO PRO</strong>. These Terms of Service explain the rules for using our platform.</p>
+  <p><strong>Last updated:</strong> December 17, 2026</p>  <h2>1. Acceptance of Terms</h2>
+  <p>By accessing or using HIHU.IO PRO, you agree to follow these Terms of Service. If you do not agree, please stop using the service.</p>  <h2>2. About Our Service</h2>
+  <p>HIHU.IO PRO provides online features that may include user accounts, communication, rooms, and other interactive tools.</p>  <h2>3. User Accounts</h2>
+  <p>Some features require authentication through Google or other supported sign-in providers. You are responsible for activities performed through your account.</p>  <h2>4. Acceptable Use</h2>
+  <ul>
+    <li>Do not use the platform for unlawful activities.</li>
+    <li>Do not harass, threaten, or abuse other users.</li>
+    <li>Do not attempt to disrupt or damage the service.</li>
+    <li>Do not access accounts or information without permission.</li>
+  </ul>  <h2>5. Third-Party Services</h2>
+  <p>HIHU.IO PRO may rely on third-party services, including Firebase and supported authentication providers. Their own terms and policies may also apply.</p>  <h2>6. Availability and Changes</h2>
+  <p>We may update, modify, suspend, or discontinue features when necessary. Continuous availability is not guaranteed.</p>  <h2>7. Disclaimer</h2>
+  <p>The service is provided on an "as is" and "as available" basis, to the extent permitted by applicable law.</p>  <h2>8. Changes to These Terms</h2>
+  <p>These Terms may be updated from time to time. Continued use of the service after an update means you accept the revised terms.</p>  <h2>9. Contact</h2>
+  <p>For questions about these Terms of Service, contact the HIHU.IO PRO service administrator through the official service contact channel.</p>  <footer>
+    © 2026 HIHU.IO PRO. All rights reserved.
+  </footer>
+</main>
+</body>
+</html>
