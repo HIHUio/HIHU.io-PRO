@@ -1135,7 +1135,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getDatabase,
       ref,
@@ -1166,6 +1166,7 @@
     let fbDb = null;
     let fbAnalytics = null;
     let fbAuth = null;
+    let pendingAuthProvider = "";
 
     try {
       fbApp = initializeApp(firebaseConfig);
@@ -1188,12 +1189,20 @@
         provider.setCustomParameters({ prompt: 'select_account' });
         return await signInWithPopup(fbAuth, provider);
       },
+      signInTikTokToken: async (customToken) => {
+        if (!fbAuth) throw new Error('Firebase Authentication belum siap.');
+        if (!customToken) throw new Error('Firebase Custom Token TikTok tidak ditemukan.');
+        pendingAuthProvider = 'TikTok';
+        try { return await signInWithCustomToken(fbAuth, customToken); }
+        finally { setTimeout(() => { pendingAuthProvider = ''; }, 1500); }
+      },
+      getPendingAuthProvider: () => pendingAuthProvider,
       signOut: async () => { if (fbAuth) await signOut(fbAuth); },
       fns: { ref, set, get, update, push, remove, onValue, onChildAdded, onChildChanged, onChildRemoved, onDisconnect }
     };
     if (fbAuth) {
       onAuthStateChanged(fbAuth, (account) => {
-        if (typeof window.onFirebaseAuthChanged === 'function') window.onFirebaseAuthChanged(account);
+        if (typeof window.onFirebaseAuthChanged === 'function') window.onFirebaseAuthChanged(account, pendingAuthProvider);
       });
     }
 
@@ -1408,11 +1417,13 @@
 
     async function syncUserToFirebase() {
       const fb = getFb();
-      if (!fb || !userState || !userState.uid) return;
+      // Guest tidak mempunyai Firebase Auth UID; jangan menulis memakai UID game 8 digit.
+      if (!fb || !userState || !userState.uid || !userState.authUid || !fb.auth?.currentUser || fb.auth.currentUser.uid !== userState.authUid) return;
       try {
-        const { ref, set } = fb.fns;
+        const { ref, update } = fb.fns;
         const payload = {
           uid: userState.uid,
+          authUid: userState.authUid,
           name: userState.name || 'Pemain',
           provider: userState.provider || 'Guest',
           coins: safeNumber(userState.coins, 300),
@@ -1430,18 +1441,8 @@
           friendRequests: Array.isArray(userState.friendRequests) ? userState.friendRequests : [],
           lastOnline: Date.now()
         };
-        await set(ref(fb.db, `users/${userState.uid}`), payload);
-
-        const rankInfo = getRankInfo(payload.rankPoints);
-        await set(ref(fb.db, `leaderboard/${userState.uid}`), {
-          uid: payload.uid,
-          name: payload.name,
-          rankPoints: payload.rankPoints,
-          rankTier: rankInfo.tier,
-          level: payload.level,
-          topMass: payload.topMass,
-          updatedAt: Date.now()
-        });
+        // Gunakan UID Firebase Auth sesuai aturan database; update agar data profil lain tidak tertimpa.
+        await update(ref(fb.db, `users/${userState.authUid}`), payload);
       } catch (err) {
         console.warn('syncUserToFirebase fallback:', err);
       }
@@ -1592,7 +1593,7 @@
       // Sinkronisasi permintaan pertemanan masuk untuk user aktif
       if (userState && userState.uid) {
         try {
-          onValue(ref(fb.db, `users/${userState.uid}/friendRequests`), (snap) => {
+          onValue(ref(fb.db, `users/${userState.authUid || userState.uid}/friendRequests`), (snap) => {
             const val = snap.val();
             if (!val) return;
             const incoming = Array.isArray(val) ? val : Object.values(val);
@@ -2243,29 +2244,85 @@
       });
     }
 
-    function completeLogin(provider, account = null) {
+    async function completeLogin(provider, account = null, providerProfile = null) {
       const nickEl = document.getElementById('login-nickname');
       const inputName = nickEl ? nickEl.value.trim() : '';
       if (!userState || typeof userState !== 'object') userState = { ...DEFAULT_USER, uid: generate8DigitUID() };
-      if (!userState.uid || String(userState.uid).length !== 8) userState.uid = generate8DigitUID();
-      userState.isLoggedIn = true;
-      userState.provider = provider || 'Guest';
-      if (account) {
+      const previousAuthUid = userState.authUid || '';
+      const sameAccount = Boolean(account && previousAuthUid && previousAuthUid === account.uid);
+      if (account && account.uid) {
+        const fb = window.fbRealtime;
+        let remoteProfile = null;
+        if (fb && fb.ready && fb.db && fb.fns) {
+          try {
+            const snap = await fb.fns.get(fb.fns.ref(fb.db, `users/${account.uid}`));
+            if (snap.exists()) remoteProfile = snap.val();
+          } catch (err) { console.warn('Load account profile:', err); }
+        }
+        if (!sameAccount) {
+          const base = { ...DEFAULT_USER, ...(remoteProfile || {}) };
+          userState = {
+            ...userState,
+            ...base,
+            uid: remoteProfile && /^\d{8}$/.test(String(remoteProfile.uid || '')) ? String(remoteProfile.uid) : generate8DigitUID(),
+            friends: Array.isArray(remoteProfile?.friends) ? remoteProfile.friends : [...DEFAULT_FRIENDS],
+            friendRequests: Array.isArray(remoteProfile?.friendRequests) ? remoteProfile.friendRequests : [...DEFAULT_FRIEND_REQUESTS],
+            ownedSkins: Array.isArray(remoteProfile?.ownedSkins) ? remoteProfile.ownedSkins : [...DEFAULT_USER.ownedSkins]
+          };
+        } else if (remoteProfile) {
+          // Remote progression is restored, while a locally edited nickname stays intact.
+          const keepName = userState.name;
+          userState = { ...userState, ...remoteProfile, name: keepName || remoteProfile.name };
+        }
+        if (!userState.uid || !/^\d{8}$/.test(String(userState.uid))) userState.uid = generate8DigitUID();
         userState.authUid = account.uid;
         userState.email = account.email || '';
-        userState.photoURL = account.photoURL || '';
-        if (!inputName && account.displayName) userState.name = account.displayName.slice(0, 16);
+        userState.photoURL = providerProfile?.photoURL || account.photoURL || '';
+        const providerName = providerProfile?.displayName || account.displayName || '';
+        if (!sameAccount && !remoteProfile?.name && providerName) userState.name = providerName.slice(0, 16);
+        userState.provider = provider || 'Google';
+      } else {
+        if (!userState.uid || String(userState.uid).length !== 8) userState.uid = generate8DigitUID();
+        userState.provider = 'Guest';
+        userState.authUid = '';
       }
-      if (inputName) userState.name = inputName;
+      if (inputName) userState.name = inputName.slice(0, 16);
       if (!userState.name) {
         const randomNames = ['MochiCell', 'PastelOrb', 'KopiSusu', 'AwanKrem', 'SenjaIo', 'NusaCell'];
         userState.name = randomNames[Math.floor(Math.random() * randomNames.length)] + Math.floor(10 + Math.random() * 89);
       }
+      userState.isLoggedIn = true;
       saveUserState();
       switchView('view-lobby');
       refreshLobbyUI();
       showToast(`Selamat datang, ${userState.name || 'Pemain'}!`, 'success');
     }
+
+    const TIKTOK_WORKER_LOGIN_URL = 'https://small-sky-4f2b.cakucaku211.workers.dev/login';
+    const TIKTOK_WORKER_ORIGIN = 'https://small-sky-4f2b.cakucaku211.workers.dev';
+    window.__hihuTikTokProfile = null;
+    let tiktokLoginPopup = null;
+    let tiktokLoginInProgress = false;
+
+    window.addEventListener('message', async (event) => {
+      if (event.origin !== TIKTOK_WORKER_ORIGIN || event.source !== tiktokLoginPopup) return;
+      const data = event.data;
+      if (!data || data.type !== 'HIHU_TIKTOK_LOGIN_SUCCESS' || !data.customToken || !data.user?.uid) return;
+      try {
+        const fb = window.fbRealtime;
+        if (!fb || !fb.ready || !fb.auth || typeof fb.signInTikTokToken !== 'function') throw new Error('Firebase Authentication belum siap.');
+        window.__hihuTikTokProfile = data.user;
+        const result = await fb.signInTikTokToken(data.customToken);
+        await completeLogin('TikTok', result.user, data.user);
+        tiktokLoginInProgress = false;
+        tiktokLoginPopup = null;
+      } catch (err) {
+        console.error('TikTok sign-in:', err);
+        showToast('Login TikTok gagal menghubungkan akun ke Firebase. Periksa konfigurasi Worker.', 'warn');
+        tiktokLoginInProgress = false;
+        tiktokLoginPopup = null;
+      }
+    });
 
     async function handleLogin(provider) {
       if (provider === 'Google') {
@@ -2276,7 +2333,7 @@
         }
         try {
           const result = await fb.signInGoogle();
-          completeLogin('Google', result.user);
+          await completeLogin('Google', result.user);
         } catch (err) {
           console.error('Google sign-in:', err);
           const code = err && err.code ? err.code : '';
@@ -2289,18 +2346,50 @@
         }
         return;
       }
-      if (provider === 'TikTok' || provider === 'Discord') {
-        showToast(`Login ${provider} belum dikonfigurasi di Firebase. Gunakan Google atau Guest dulu.`, 'warn');
+      if (provider === 'TikTok') {
+        if (tiktokLoginInProgress) return;
+        const fb = window.fbRealtime;
+        if (!fb || !fb.ready || !fb.auth || typeof fb.signInTikTokToken !== 'function') {
+          showToast('Firebase Authentication belum siap. Coba muat ulang halaman.', 'warn');
+          return;
+        }
+        const width = 520, height = 720;
+        const left = Math.max(0, Math.round((window.screen.width - width) / 2));
+        const top = Math.max(0, Math.round((window.screen.height - height) / 2));
+        tiktokLoginPopup = window.open(TIKTOK_WORKER_LOGIN_URL, 'hihuio_tiktok_login', `popup=yes,width=${width},height=${height},left=${left},top=${top}`);
+        if (!tiktokLoginPopup) {
+          showToast('Popup TikTok diblokir browser. Izinkan pop-up untuk HIHU.IO lalu coba lagi.', 'warn');
+          return;
+        }
+        tiktokLoginInProgress = true;
+        const popupRef = tiktokLoginPopup;
+        const closeWatcher = window.setInterval(() => {
+          if (!popupRef || popupRef.closed) {
+            window.clearInterval(closeWatcher);
+            if (tiktokLoginPopup === popupRef && tiktokLoginInProgress) {
+              tiktokLoginInProgress = false;
+              tiktokLoginPopup = null;
+              showToast('Jendela login TikTok ditutup sebelum selesai.', 'warn');
+            }
+          }
+        }, 500);
+        showToast('Menghubungkan ke TikTok...', 'info');
+        return;
+      }
+      if (provider === 'Discord') {
+        showToast('Login Discord belum tersedia. Fokus saat ini Google dan TikTok.', 'warn');
         return;
       }
       completeLogin('Guest');
     }
 
-    window.onFirebaseAuthChanged = function (account) {
+    window.onFirebaseAuthChanged = function (account, providerHint = '') {
       if (account) {
         if (userState && userState.isLoggedIn && userState.authUid === account.uid) return;
-        completeLogin('Google', account);
-      } else if (userState && userState.provider === 'Google') {
+        const providerId = account.providerData?.[0]?.providerId || '';
+        const provider = providerHint || (providerId === 'google.com' ? 'Google' : (userState?.provider === 'TikTok' && userState?.authUid === account.uid ? 'TikTok' : 'Google'));
+        completeLogin(provider, account, provider === 'TikTok' ? window.__hihuTikTokProfile : null);
+      } else if (userState && (userState.provider === 'Google' || userState.provider === 'TikTok') && userState.authUid) {
         userState.isLoggedIn = false;
         userState.authUid = '';
         userState.email = '';
@@ -2313,7 +2402,7 @@
     async function logoutAccount() {
       try {
         const fb = window.fbRealtime;
-        if (userState && userState.provider === 'Google' && fb && fb.signOut) await fb.signOut();
+        if (userState && (userState.provider === 'Google' || userState.provider === 'TikTok') && fb && fb.signOut) await fb.signOut();
       } catch (err) { console.warn('Firebase sign out:', err); }
       userState.isLoggedIn = false;
       userState.authUid = '';
