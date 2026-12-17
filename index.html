@@ -1354,15 +1354,9 @@
      *************************************************************************/
     const STORAGE_KEY = 'cella_io_pastel_v7';
 
-    const DEFAULT_FRIENDS = [
-      { id: 'fr_101', name: 'MochiCell', uid: '48291034', level: 24, rankTier: 'Gold II' },
-      { id: 'fr_102', name: 'PastelOrb', uid: '71928364', level: 18, rankTier: 'Silver I' }
-    ];
-
-    const DEFAULT_FRIEND_REQUESTS = [
-      { id: 'req_201', name: 'KopiSusu', uid: '59102837', level: 15, rankTier: 'Bronze I' },
-      { id: 'req_202', name: 'AwanKrem', uid: '83746192', level: 29, rankTier: 'Gold I' }
-    ];
+    // Jangan isi friendlist dengan akun contoh/buatan. Daftar hanya berasal dari data pemain nyata.
+    const DEFAULT_FRIENDS = [];
+    const DEFAULT_FRIEND_REQUESTS = [];
 
     const DEFAULT_USER = {
       isLoggedIn: false,
@@ -1474,39 +1468,50 @@
 
     async function sendRealFriendRequest(targetNameOrUid) {
       const fb = getFb();
-      if (!fb) return false;
+      if (!fb || !fb.auth?.currentUser || !userState?.authUid || fb.auth.currentUser.uid !== userState.authUid) {
+        return { ok: false, reason: 'Login dengan akun Google/TikTok diperlukan untuk menambahkan pemain asli.' };
+      }
       try {
         const { ref, get, set } = fb.fns;
         const snap = await get(ref(fb.db, 'users'));
-        if (!snap.exists()) return false;
+        if (!snap.exists()) return { ok: false, reason: 'Belum ada pemain terdaftar di database.' };
         const usersObj = snap.val() || {};
         const needle = String(targetNameOrUid || '').trim().toLowerCase();
+        let targetAuthUid = '';
         let targetUser = null;
 
-        for (const k of Object.keys(usersObj)) {
-          const u = usersObj[k];
-          if (!u || u.uid === userState.uid) continue;
-          if (String(u.uid).toLowerCase() === needle || String(u.name || '').toLowerCase() === needle) {
-            targetUser = u;
+        // Key pada /users adalah Firebase Authentication UID, bukan UID game 8 digit.
+        for (const [authUid, profile] of Object.entries(usersObj)) {
+          if (!profile || typeof profile !== 'object') continue;
+          if (authUid === userState.authUid || String(profile.uid || '') === String(userState.uid)) continue;
+          const profileUid = String(profile.uid || '').trim().toLowerCase();
+          const profileName = String(profile.name || '').trim().toLowerCase();
+          if (profileUid === needle || profileName === needle) {
+            targetAuthUid = authUid;
+            targetUser = profile;
             break;
           }
         }
-        if (!targetUser) return false;
+        if (!targetUser || !targetAuthUid) {
+          return { ok: false, reason: 'Pemain tidak ditemukan. Periksa nama atau UID game-nya.' };
+        }
 
         const myRank = getRankInfo(userState.rankPoints).tier;
-        await set(ref(fb.db, `users/${targetUser.uid}/friendRequests/${userState.uid}`), {
+        const requestRef = ref(fb.db, `users/${targetAuthUid}/friendRequests/${userState.authUid}`);
+        await set(requestRef, {
           id: userState.uid,
           uid: userState.uid,
+          authUid: userState.authUid,
           name: userState.name || 'Pemain',
-          level: userState.level || 1,
+          level: safeNumber(userState.level, 1),
           rankTier: myRank,
           sentAt: Date.now()
         });
-        showToast(`Permintaan pertemanan terkirim ke ${targetUser.name}!`, 'success');
-        return true;
+        showToast(`Permintaan pertemanan terkirim ke ${targetUser.name || 'pemain'}!`, 'success');
+        return { ok: true };
       } catch (err) {
-        console.warn('sendRealFriendRequest fallback:', err);
-        return false;
+        console.error('sendRealFriendRequest:', err);
+        return { ok: false, reason: 'Gagal mengirim permintaan. Periksa koneksi dan Firebase Database Rules.' };
       }
     }
 
@@ -1716,8 +1721,8 @@
             return {
               ...DEFAULT_USER,
               ...parsed,
-              friends: Array.isArray(parsed.friends) ? parsed.friends : [...DEFAULT_FRIENDS],
-              friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests : [...DEFAULT_FRIEND_REQUESTS],
+              friends: Array.isArray(parsed.friends) ? parsed.friends.filter(f => !['fr_101', 'fr_102'].includes(f?.id)) : [...DEFAULT_FRIENDS],
+              friendRequests: Array.isArray(parsed.friendRequests) ? parsed.friendRequests.filter(r => !['req_201', 'req_202'].includes(r?.id)) : [...DEFAULT_FRIEND_REQUESTS],
               ownedSkins: Array.isArray(parsed.ownedSkins) ? parsed.ownedSkins : [...DEFAULT_USER.ownedSkins]
             };
           }
@@ -1767,29 +1772,13 @@
         return;
       }
 
-      // Coba kirim permintaan pertemanan nyata lewat Firebase
-      const sentRemote = await sendRealFriendRequest(query);
-      if (sentRemote) {
-        inp.value = '';
+      // Hanya kirim permintaan ke akun yang benar-benar terdaftar di Firebase.
+      const result = await sendRealFriendRequest(query);
+      if (!result.ok) {
+        showToast(result.reason || 'Permintaan pertemanan gagal.', 'warn');
         return;
       }
-
-      const isUid = /^\d{6,10}$/.test(query);
-      const friendName = isUid ? `Pemain_${query.slice(-4)}` : query.slice(0, 16);
-      const friendUid = isUid ? query.slice(0, 8) : generate8DigitUID();
-
-      userState.friends.unshift({
-        id: 'fr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 5),
-        name: friendName,
-        uid: friendUid,
-        level: 5 + Math.floor(Math.random() * 35),
-        rankTier: RANK_STEPS[Math.floor(Math.random() * 14)].name
-      });
-
       inp.value = '';
-      saveUserState();
-      renderFriendlistUI();
-      showToast(`${friendName} ditambahkan ke Friendlist`, 'success');
     }
 
     function acceptFriendRequest(reqId) {
@@ -2697,29 +2686,21 @@
       openModal('modal-invite-friendlist');
     }
 
-    function quickAddFriendInsideInviteModal() {
+    async function quickAddFriendInsideInviteModal() {
       const inp = document.getElementById('quick-invite-add-input');
       if (!inp) return;
       const query = inp.value.trim();
       if (!query) {
-        showToast('Masukkan nama teman baru', 'warn');
+        showToast('Masukkan nama atau UID game pemain', 'warn');
         return;
       }
-      const cleanName = query.slice(0, 16);
-      const alreadyFriend = userState.friends.some(f => f.name.toLowerCase() === cleanName.toLowerCase());
-      if (!alreadyFriend) {
-        userState.friends.unshift({
-          id: 'fr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 4),
-          name: cleanName,
-          uid: generate8DigitUID(),
-          level: 10 + Math.floor(Math.random() * 25),
-          rankTier: RANK_STEPS[Math.floor(Math.random() * 12)].name
-        });
-        saveUserState();
-        renderFriendlistUI();
+      const result = await sendRealFriendRequest(query);
+      if (!result.ok) {
+        showToast(result.reason || 'Pemain tidak ditemukan.', 'warn');
+        return;
       }
       inp.value = '';
-      inviteFriendToByName(cleanName);
+      showToast('Permintaan terkirim. Pemain akan muncul setelah menerima permintaan.', 'success');
     }
 
     function inviteFriendToByName(friendName) {
