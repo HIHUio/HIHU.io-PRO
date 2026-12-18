@@ -224,13 +224,13 @@
         <p class="text-xs sm:text-sm text-cream-muted mt-1 leading-relaxed">Arena Sel Minimalis • Cepat & Responsif</p>
       </div>
 
-      <div class="mb-5">
-        <label for="login-nickname" class="block text-xs font-semibold text-cream-muted mb-1.5 ml-1">Nama Panggilan (Wajib)</label>
-        <input id="login-nickname" type="text" maxlength="16" minlength="2" required autocomplete="nickname" placeholder="Masukkan nama sel kamu (2–16 karakter)..."
-          class="w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-medium text-cream-charcoal placeholder:text-cream-muted/60 focus:outline-none focus:border-cream-coral transition" />
-      </div>
-
       <div class="space-y-2.5">
+        <div>
+          <label for="login-nickname" class="block text-xs font-semibold text-cream-muted mb-1.5 ml-1">Nama Panggilan <span class="font-normal">(khusus Guest)</span></label>
+          <input id="login-nickname" type="text" maxlength="16" minlength="2" autocomplete="nickname" placeholder="Nama sel Guest (2–16 karakter)..."
+            class="w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-medium text-cream-charcoal placeholder:text-cream-muted/60 focus:outline-none focus:border-cream-coral transition" />
+        </div>
+
         <button onclick="handleLogin('Guest')"
           class="w-full py-3.5 px-4 rounded-2xl bg-cream-charcoal text-white font-semibold text-sm flex items-center justify-center gap-3 hover:opacity-95 active:scale-[0.99] transition shadow-sm">
           <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -239,6 +239,12 @@
           </svg>
           <span>Masuk sebagai Guest</span>
         </button>
+
+        <div class="flex items-center gap-2 py-1">
+          <span class="flex-1 h-px bg-cream-border"></span>
+          <span class="text-[11px] text-cream-muted font-semibold">atau pakai akun (nama otomatis)</span>
+          <span class="flex-1 h-px bg-cream-border"></span>
+        </div>
 
         <button onclick="handleLogin('Google')"
           class="w-full py-3.5 px-4 rounded-2xl bg-cream-card border border-cream-border text-cream-charcoal font-semibold text-sm flex items-center justify-center gap-3 hover:bg-cream-soft/70 active:scale-[0.99] transition">
@@ -2600,7 +2606,13 @@
 
     async function completeLoginInner(provider, account = null, providerProfile = null) {
       const nickEl = document.getElementById('login-nickname');
-      const inputName = (nickEl ? nickEl.value.trim() : '') || (sessionStorage.getItem('hihuPendingNickname') || '').trim();
+      // Nickname manual HANYA untuk Guest. Akun Google/TikTok/Discord memakai nama tersimpan
+      // di profil, atau nama akun dari penyedia login saat pertama kali masuk.
+      const isGuestLogin = provider === 'Guest';
+      const inputName = isGuestLogin
+        ? ((nickEl ? nickEl.value.trim() : '') || (sessionStorage.getItem('hihuPendingNickname') || '').trim())
+        : '';
+      if (!isGuestLogin) sessionStorage.removeItem('hihuPendingNickname');
       if (!userState || typeof userState !== 'object') userState = { ...DEFAULT_USER, uid: generate8DigitUID() };
       const previousAuthUid = userState.authUid || '';
       const sameAccount = Boolean(account && previousAuthUid && previousAuthUid === account.uid);
@@ -2640,7 +2652,10 @@
         userState.authUid = '';
       }
       if (inputName) userState.name = inputName.slice(0, 16);
-      if (inputName) sessionStorage.removeItem('hihuPendingNickname');
+      if (inputName) {
+        sessionStorage.removeItem('hihuPendingNickname');
+        try { localStorage.setItem('hihuLastGuestNick', inputName.slice(0, 16)); } catch (_) {}
+      }
       if (!userState.name) {
         const randomNames = ['MochiCell', 'PastelOrb', 'KopiSusu', 'AwanKrem', 'SenjaIo', 'NusaCell'];
         userState.name = randomNames[Math.floor(Math.random() * randomNames.length)] + Math.floor(10 + Math.random() * 89);
@@ -2722,14 +2737,19 @@
 
     async function handleLogin(provider) {
       const nicknameInput = document.getElementById('login-nickname');
-      const nickname = nicknameInput ? nicknameInput.value.trim() : '';
-      if (nickname.length < 2 || nickname.length > 16) {
-        showToast('Isi nickname terlebih dahulu (2–16 karakter).', 'warn');
-        if (nicknameInput) { nicknameInput.focus(); nicknameInput.setAttribute('aria-invalid', 'true'); }
-        return;
+      if (provider === 'Guest') {
+        const nickname = nicknameInput ? nicknameInput.value.trim() : '';
+        if (nickname.length < 2 || nickname.length > 16) {
+          showToast('Guest perlu nickname terlebih dahulu (2–16 karakter).', 'warn');
+          if (nicknameInput) { nicknameInput.focus(); nicknameInput.setAttribute('aria-invalid', 'true'); }
+          return;
+        }
+        if (nicknameInput) nicknameInput.removeAttribute('aria-invalid');
+        sessionStorage.setItem('hihuPendingNickname', nickname);
+      } else {
+        // Google / TikTok / Discord: tidak perlu nickname.
+        sessionStorage.removeItem('hihuPendingNickname');
       }
-      if (nicknameInput) nicknameInput.removeAttribute('aria-invalid');
-      sessionStorage.setItem('hihuPendingNickname', nickname);
       if (provider === 'Google') {
         const fb = window.fbRealtime;
         if (!fb || !fb.ready || !fb.auth || typeof fb.signInGoogle !== 'function') {
@@ -2765,7 +2785,7 @@
         return;
       }
       if (provider === 'Discord') {
-        showToast('Login Discord belum tersedia. Fokus saat ini Google dan TikTok.', 'warn');
+        showToast('Login Discord belum tersedia (butuh server OAuth seperti Worker TikTok). Gunakan Google, TikTok, atau Guest.', 'warn');
         return;
       }
       const fb = window.fbRealtime;
@@ -5835,6 +5855,11 @@
     initAmbientOrbs();
     animateAmbient();
     updateFullscreenButtonLabels();
+    try {
+      const lastNick = localStorage.getItem('hihuLastGuestNick');
+      const nickInp = document.getElementById('login-nickname');
+      if (lastNick && nickInp && !nickInp.value) nickInp.value = lastNick;
+    } catch (_) {}
 
     if (window.fbRealtime && window.fbRealtime.ready) {
       setFirebaseStatusBadge('connecting');
