@@ -179,6 +179,40 @@
       }
     }
 
+
+    /* === Perbaikan: joystick & tombol aksi nyaman di vertikal dan landscape === */
+    @media (orientation: portrait) {
+      #joystick-zone {
+        left: max(18px, env(safe-area-inset-left, 18px)) !important;
+        bottom: max(34px, calc(env(safe-area-inset-bottom, 0px) + 26px)) !important;
+        width: clamp(112px, 30vw, 140px) !important;
+        height: clamp(112px, 30vw, 140px) !important;
+      }
+      #action-cluster-right {
+        right: max(18px, env(safe-area-inset-right, 18px)) !important;
+        bottom: max(40px, calc(env(safe-area-inset-bottom, 0px) + 32px)) !important;
+      }
+    }
+    @media (orientation: landscape) {
+      #joystick-zone {
+        left: max(36px, calc(env(safe-area-inset-left, 0px) + 28px)) !important;
+        bottom: max(24px, calc(env(safe-area-inset-bottom, 0px) + 16px)) !important;
+        width: clamp(100px, 32vh, 132px) !important;
+        height: clamp(100px, 32vh, 132px) !important;
+      }
+      #action-cluster-right {
+        right: max(36px, calc(env(safe-area-inset-right, 0px) + 28px)) !important;
+        bottom: max(26px, calc(env(safe-area-inset-bottom, 0px) + 18px)) !important;
+      }
+    }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #modal-result { padding: 8px !important; }
+      #modal-result .result-card { max-width: 560px !important; padding: 12px 16px !important; border-radius: 20px !important; }
+      #modal-result #result-badge-icon { width: 36px !important; height: 36px !important; font-size: 16px !important; margin-bottom: 4px !important; }
+      #modal-result .my-4 { margin-top: 8px !important; margin-bottom: 8px !important; }
+      #modal-result button { padding-top: 10px !important; padding-bottom: 10px !important; }
+    }
+
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-4px); }
@@ -921,8 +955,8 @@
   <!-- =========================================================
        MODAL: HASIL PERTANDINGAN
        ========================================================= -->
-  <div id="modal-result" class="fixed inset-0 z-50 bg-cream-charcoal/55 backdrop-blur-sm hidden items-center justify-center p-4">
-    <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-md p-6 shadow-2xl text-center">
+  <div id="modal-result" class="fixed inset-0 z-50 bg-cream-charcoal/55 backdrop-blur-sm hidden items-start justify-center p-4 overflow-y-auto" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
+    <div class="result-card bg-cream-card border border-cream-border rounded-3xl w-full max-w-md p-6 shadow-2xl text-center my-auto">
       <div id="result-badge-icon" class="w-16 h-16 mx-auto rounded-3xl bg-gradient-to-br from-cream-gold to-cream-coral text-white flex items-center justify-center font-display font-extrabold text-2xl shadow-md mb-3">
         ★
       </div>
@@ -1101,8 +1135,8 @@
 
     <!-- Tombol aksi kanan bawah: MERGE, EJECT, SPLIT -->
     <div id="action-cluster-right" style="right: 16px; bottom: 22px;" class="fixed z-20 flex flex-col items-end gap-2">
-      <button id="btn-ctrl-merge"
-        style="width: 54px; height: 54px;"
+      <button id="btn-ctrl-merge" aria-hidden="true" tabindex="-1"
+        style="display:none; width: 54px; height: 54px;"
         class="action-btn relative rounded-full bg-cream-card/95 border-2 border-cream-lavender shadow-soft flex flex-col items-center justify-center overflow-hidden mr-1">
         <svg id="merge-radial-svg" class="hidden absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 60 60">
           <circle cx="30" cy="30" r="26" fill="rgba(74, 66, 56, 0.78)" stroke="rgba(255,255,255,0.2)" stroke-width="4"/>
@@ -2108,6 +2142,10 @@
     function saveUserState(syncRemote = true) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
+        // Salinan progres per akun: tetap ada walau logout / sinkronisasi online belum sempat jalan.
+        if (userState && userState.authUid) {
+          localStorage.setItem('hihu_profile_' + userState.authUid, JSON.stringify({ savedAt: Date.now(), data: userState }));
+        }
       } catch (_) {}
       if (syncRemote && userState && userState.isLoggedIn) {
         clearTimeout(fbSyncTimer);
@@ -2205,6 +2243,34 @@
       if (ok && !draftPrivateLobby) openPrivateLobbyWithRoom(room);
     }
 
+    // Gabung ke room tempat teman sedang berada (room private wajib password).
+    async function joinFriendRoom(fr) {
+      if (!fr || !fr.authUid) return;
+      if (gameActive) { showToast('Selesaikan permainan saat ini dulu.', 'info'); return; }
+      let roomId = '';
+      for (const [rid, players] of Object.entries(fbRoomPresence || {})) {
+        if (players && players[fr.authUid]) { roomId = rid; break; }
+      }
+      if (!roomId) { showToast(`${fr.name} sedang tidak berada di room.`, 'info'); return; }
+      ['modal-rooms', 'modal-invite-friendlist'].forEach(id => closeModal(id));
+      const pub = PUBLIC_ROOMS.find(r => r.id === roomId);
+      if (pub) { joinPublicRoom(pub); return; }
+      let room = PRIVATE_ROOMS.find(r => r.id === roomId);
+      if (!room) {
+        try {
+          const fb = getFb();
+          const snap = await fb.fns.get(fb.fns.ref(fb.db, `rooms/${roomId}`));
+          const r = snap.val();
+          if (r && r.type === 'private') {
+            room = { id: r.id, name: String(r.name || r.id).slice(0, 22), passHash: r.passHash || '', password: '', botCount: safeNumber(r.botCount, 0), invitedFriends: [], anomaly: r.anomaly || 'passive', capacity: safeNumber(r.capacity, 24) };
+            PRIVATE_ROOMS.unshift(room);
+          }
+        } catch (_) {}
+      }
+      if (!room) { showToast('Room teman tidak ditemukan.', 'warn'); return; }
+      promptPrivateRoomPassword(room);
+    }
+
     function renderFriendlistUI() {
       const countBadge = document.getElementById('friendlist-count-badge');
       const reqCountEl = document.getElementById('friend-requests-count');
@@ -2260,6 +2326,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
+              <button data-join class="px-2 py-1 rounded-lg bg-cream-sage text-white text-[10px] font-bold hover:brightness-105 transition no-wrap-badge" title="Gabung ke room teman">Gabung</button>
               <button data-invite class="px-2 py-1 rounded-lg bg-cream-lavender/20 hover:bg-cream-lavender/30 text-cream-charcoal text-[10px] font-bold transition no-wrap-badge" title="Undang ke Room Private">Undang</button>
               <button data-remove class="p-1.5 rounded-lg bg-cream-soft hover:bg-cream-rose/20 text-cream-muted hover:text-cream-coral transition shrink-0" title="Hapus Teman">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -2268,6 +2335,7 @@
               </button>
             </div>
           `;
+          card.querySelector('[data-join]').onclick = () => joinFriendRoom(fr);
           card.querySelector('[data-invite]').onclick = () => quickInviteFriendFromLobby(fr);
           card.querySelector('[data-remove]').onclick = () => removeFriend(fr.id);
           friendsListEl.appendChild(card);
@@ -2624,11 +2692,28 @@
         const fb = window.fbRealtime;
         let remoteProfile = null;
         if (fb && fb.ready && fb.db && fb.fns) {
-          try {
-            const snap = await fb.fns.get(fb.fns.ref(fb.db, `users/${account.uid}`));
-            if (snap.exists()) remoteProfile = snap.val();
-          } catch (err) { console.warn('Load account profile:', err); }
+          for (let attempt = 0; attempt < 2 && !remoteProfile; attempt++) {
+            try {
+              const snap = await fb.fns.get(fb.fns.ref(fb.db, `users/${account.uid}`));
+              if (snap.exists()) remoteProfile = snap.val();
+              break;
+            } catch (err) {
+              console.warn('Load account profile:', err);
+              await new Promise(r => setTimeout(r, 700));
+            }
+          }
         }
+        // Pakai salinan lokal akun ini bila lebih baru dari data online (mis. belum sempat tersinkron).
+        try {
+          const cached = JSON.parse(localStorage.getItem('hihu_profile_' + account.uid) || 'null');
+          if (cached && cached.data) {
+            const cacheNewer = !remoteProfile || safeNumber(cached.savedAt) > safeNumber(remoteProfile.lastOnline) + 1000;
+            if (cacheNewer) {
+              const owned = new Set([...(Array.isArray(cached.data.ownedSkins) ? cached.data.ownedSkins : []), ...(Array.isArray(remoteProfile?.ownedSkins) ? remoteProfile.ownedSkins : [])]);
+              remoteProfile = { ...(remoteProfile || {}), ...cached.data, ownedSkins: [...owned] };
+            }
+          }
+        } catch (_) {}
         if (!sameAccount) {
           const base = { ...DEFAULT_USER, ...stripRemoteProfile(remoteProfile) };
           userState = {
@@ -2742,6 +2827,22 @@
     async function handleLogin(provider) {
       const nicknameInput = document.getElementById('login-nickname');
       if (provider === 'Guest') {
+        // Guest lama di device ini: langsung masuk tanpa input nama lagi.
+        try {
+          const fbg = window.fbRealtime;
+          if (fbg && fbg.auth) {
+            if (fbg.auth.authStateReady) await fbg.auth.authStateReady();
+            const cu = fbg.auth.currentUser;
+            if (cu && cu.isAnonymous) {
+              const saved = JSON.parse(localStorage.getItem('hihu_profile_' + cu.uid) || 'null');
+              if (saved && saved.data && saved.data.name) {
+                sessionStorage.removeItem('hihuPendingNickname');
+                await completeLogin('Guest', cu);
+                return;
+              }
+            }
+          }
+        } catch (err) { console.warn('Reuse guest:', err); }
         const nickname = nicknameInput ? nicknameInput.value.trim() : '';
         if (nickname.length < 2 || nickname.length > 16) {
           showToast('Guest perlu nickname terlebih dahulu (2–16 karakter).', 'warn');
@@ -2836,9 +2937,17 @@
     };
 
     async function logoutAccount() {
+      // Simpan & kirim progres terakhir SEBELUM sesi diputus, supaya tidak ada yang hilang.
+      try {
+        clearTimeout(fbSyncTimer);
+        saveUserState(false);
+        if (userState && userState.isLoggedIn) await syncUserToFirebase();
+      } catch (_) {}
       try {
         const fb = window.fbRealtime;
-        if (fb && fb.signOut) await fb.signOut();
+        // Guest: sesi anonim dipertahankan supaya akun Guest di device ini tetap sama.
+        const isGuest = userState && userState.provider === 'Guest';
+        if (!isGuest && fb && fb.signOut) await fb.signOut();
       } catch (err) { console.warn('Firebase sign out:', err); }
       stopAccountListeners();
       pendingInvites = [];
@@ -4248,6 +4357,8 @@
           }
         ],
         foods: [],
+        coinPickups: [],
+        coinsPicked: 0,
         ejectedMass: [],
         viruses: [],
         anomaly: anomalyObj,
@@ -4703,6 +4814,9 @@
       handlePredation();
 
       while (session.foods.length < FOOD_TARGET) spawnFood();
+      if (session.coinPickups) {
+        while (session.config.type !== 'private' && session.coinPickups.length < COIN_PICKUP_TARGET) spawnCoinPickup();
+      }
 
       // Penanganan nyawa & respawn di mode Ranked Battle Royale
       if (session.config.type === 'ranked') {
@@ -4875,6 +4989,17 @@
       }
     }
 
+    const COIN_PICKUP_TARGET = 12;
+    const COIN_PICKUP_VALUE = 5;
+    const COIN_PICKUP_MATCH_CAP = 150;
+    function spawnCoinPickup() {
+      session.coinPickups.push({
+        x: 120 + Math.random() * (WORLD_SIZE - 240),
+        y: 120 + Math.random() * (WORLD_SIZE - 240),
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
     function handleEatingAndViruses(cells, isPlayer) {
       for (let cIdx = cells.length - 1; cIdx >= 0; cIdx--) {
         const c = cells[cIdx];
@@ -4886,6 +5011,19 @@
             c.mass += f.mass;
             session.foods.splice(i, 1);
             if (isPlayer) session.pelletsEaten++;
+          }
+        }
+
+        if (isPlayer && session.coinPickups) {
+          for (let i = session.coinPickups.length - 1; i >= 0; i--) {
+            const k = session.coinPickups[i];
+            if (Math.hypot(c.x - k.x, c.y - k.y) < cr + 14) {
+              session.coinPickups.splice(i, 1);
+              if (session.config.type !== 'private' && session.coinsPicked * COIN_PICKUP_VALUE < COIN_PICKUP_MATCH_CAP) {
+                session.coinsPicked++;
+                showToast(`+${COIN_PICKUP_VALUE} Coin`, 'success');
+              }
+            }
           }
         }
 
@@ -5306,6 +5444,26 @@
         gctx.fillText(item.name, c.x, c.y);
       }
 
+      for (const k of (session.coinPickups || [])) {
+        const pulse = 1 + Math.sin(nowSec * 4 + k.phase) * 0.08;
+        gctx.save();
+        gctx.translate(k.x, k.y);
+        gctx.scale(pulse, pulse);
+        gctx.beginPath();
+        gctx.arc(0, 0, 13, 0, Math.PI * 2);
+        gctx.fillStyle = '#F2C94C';
+        gctx.fill();
+        gctx.lineWidth = 3;
+        gctx.strokeStyle = '#D9A400';
+        gctx.stroke();
+        gctx.fillStyle = '#8A6500';
+        gctx.font = '800 14px Inter, sans-serif';
+        gctx.textAlign = 'center';
+        gctx.textBaseline = 'middle';
+        gctx.fillText('¢', 0, 1);
+        gctx.restore();
+      }
+
       for (let v of session.viruses) {
         drawSpikyVirus(gctx, v.x, v.y, massToRadius(v.mass));
       }
@@ -5517,6 +5675,10 @@
           earnedRankXp = 0;
           noticeText = 'Room Publik: Mendapatkan Coin & Level XP (0 Rank XP).';
         }
+      }
+
+      if (modeType !== 'private' && session.coinsPicked > 0) {
+        earnedCoins += Math.min(COIN_PICKUP_MATCH_CAP, session.coinsPicked * COIN_PICKUP_VALUE);
       }
 
       userState.matches += 1;
