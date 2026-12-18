@@ -1518,12 +1518,33 @@
       return 'f' + h.toString(16);
     }
 
+    // Progres tertinggi tidak boleh turun: device lama/stale tidak boleh menimpa data yang lebih tinggi.
+    let progressMerged = false;
+    function mergeRemoteProgress(r) {
+      if (!r || typeof r !== 'object' || !userState) return false;
+      let ch = false;
+      ['topMass', 'topLevel', 'topRankPoints', 'matches'].forEach(k => {
+        const v = safeNumber(r[k], 0);
+        if (v > safeNumber(userState[k], 0)) { userState[k] = v; ch = true; }
+      });
+      const rl = safeNumber(r.level, 1), ll = safeNumber(userState.level, 1);
+      if (rl > ll || (rl === ll && safeNumber(r.xp, 0) > safeNumber(userState.xp, 0))) {
+        userState.level = rl; userState.xp = safeNumber(r.xp, 0); ch = true;
+      }
+      return ch;
+    }
+
     async function syncUserToFirebase() {
       if (!isFbAuthed() || !userState.uid) return;
       const fb = getFb();
       try {
         const { ref, update } = fb.fns;
         const me = userState.authUid;
+        if (!progressMerged) {
+          const snapR = await fb.fns.get(ref(fb.db, `users/${me}`));
+          mergeRemoteProgress(snapR.val());
+          progressMerged = true;
+        }
         const name = String(userState.name || 'Pemain').slice(0, 16);
         const tier = getRankInfo(userState.rankPoints).tier;
         const payload = {
@@ -1674,6 +1695,7 @@
     }
 
     function stopAccountListeners() {
+      progressMerged = false;
       fbUnsubs.forEach(fn => { try { fn(); } catch (_) {} });
       fbUnsubs = [];
     }
@@ -1757,6 +1779,15 @@
           renderLeaderboard(currentLbTab);
         }, quiet));
       });
+
+      // Progres akun yang sama dari device lain: naikkan data lokal bila remote lebih tinggi
+      sub(onValue(ref(db, `users/${me}`), (snap) => {
+        if (mergeRemoteProgress(snap.val())) {
+          saveUserState(false);
+          if (typeof refreshLobbyUI === 'function') refreshLobbyUI();
+          renderLeaderboard(currentLbTab);
+        }
+      }, quiet));
 
       // Permintaan pertemanan masuk (sumber kebenaran = database, jadi tolak/terima permanen)
       sub(onValue(ref(db, `users/${me}/friendRequests`), (snap) => {
