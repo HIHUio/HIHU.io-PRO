@@ -21,8 +21,8 @@
           },
           fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] },
           boxShadow: {
-            soft: '0 10px 30px -10px rgba(74, 66, 56, 0.10)',
-            pill: '0 4px 14px rgba(74, 66, 56, 0.08)'
+            soft: '0 12px 32px -12px rgba(74, 66, 56, 0.14)',
+            pill: '0 4px 16px rgba(74, 66, 56, 0.10)'
           }
         }
       }
@@ -32,117 +32,109 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     input, textarea { user-select: text; }
     html, body {
-      margin: 0; padding: 0; width: 100%; min-height: 100%; height: 100dvh;
+      margin: 0; padding: 0; width: 100%; height: 100dvh;
       overflow: hidden; background: #FAF6F0; color: #4A4238; font-family: 'Inter', sans-serif;
     }
-    .no-wrap-badge { white-space: nowrap; flex-shrink: 0; }
+    .no-wrap { white-space: nowrap; flex-shrink: 0; }
     #joystick-zone, #game-canvas, #btn-ctrl-split, #btn-ctrl-eject { touch-action: none; }
 
-    /* Animations */
     @keyframes floatSlow { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-7px) scale(1.03); } }
     @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    @keyframes popIn { from { opacity: 0; transform: translate(-50%, -18px) scale(0.9); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
-    @keyframes pulseSoft { 0%,100% { box-shadow: 0 0 0 0 rgba(232,153,107,0.45); } 50% { box-shadow: 0 0 0 10px rgba(232,153,107,0); } }
+    @keyframes fadeOutDown { from { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(12px) scale(0.96); } }
+    @keyframes bannerPop { from { opacity: 0; transform: translate(-50%, -14px) scale(0.92); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+    @keyframes pulseRing { 0%,100% { box-shadow: 0 0 0 0 rgba(232,153,107,0.45); } 50% { box-shadow: 0 0 0 11px rgba(232,153,107,0); } }
     .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
-    .anim-enter { animation: fadeSlideUp 0.42s cubic-bezier(.22,1,.36,1) both; }
-    .anim-delay-1 { animation-delay: 0.06s; }
-    .anim-delay-2 { animation-delay: 0.12s; }
-    .anim-delay-3 { animation-delay: 0.18s; }
-    .btn-press { transition: transform 0.12s cubic-bezier(.22,1,.36,1), filter 0.15s ease, box-shadow 0.15s ease; cursor: pointer; }
-    .btn-press:hover { filter: brightness(1.04); }
-    .btn-press:active, .btn-press.is-held { transform: scale(0.92); filter: brightness(0.95); }
-    .play-pulse { animation: pulseSoft 2.4s infinite; }
+    .anim-enter { animation: fadeSlideUp 0.36s cubic-bezier(.22,1,.36,1) both; }
+    .anim-exit { animation: fadeOutDown 0.24s ease forwards; }
+    .anim-d1 { animation-delay: 0.05s; }
+    .anim-d2 { animation-delay: 0.1s; }
+    .anim-d3 { animation-delay: 0.15s; }
+    .btn-anim { transition: transform 0.11s cubic-bezier(.22,1,.36,1), filter 0.15s ease; cursor: pointer; }
+    .btn-anim:hover { filter: brightness(1.04); }
+    .btn-anim:active, .btn-anim.is-held { transform: scale(0.91); filter: brightness(0.94); }
+    .play-ring { animation: pulseRing 2.3s infinite; }
 
-    /* Views */
-    #view-login {
-      position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
-      padding: 16px; overflow-y: auto; background: transparent;
-    }
-    #view-login.is-hidden, #view-lobby.is-hidden, #view-game.is-hidden { display: none !important; }
-    #view-lobby { position: fixed; inset: 0; z-index: 20; overflow-y: auto; }
-    #view-game { position: fixed; inset: 0; z-index: 30; overflow: hidden; background: #FAF6F0; }
+    .view-layer { position: fixed; inset: 0; overflow-y: auto; transition: opacity 0.24s ease; }
+    .view-layer.is-hidden { display: none !important; }
+    #view-login { z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    #view-lobby { z-index: 20; }
+    #view-game { z-index: 30; overflow: hidden; background: #FAF6F0; }
 
-    /* Multitouch Joystick */
     #joystick-zone {
       position: fixed; left: 20px; bottom: 26px; width: 128px; height: 128px;
       display: flex; align-items: center; justify-content: center;
     }
-    #joystick-knob { width: 48px; height: 48px; will-change: transform; transform: translate3d(0,0,0); transition: box-shadow 0.15s; }
-    #event-banner { animation: popIn 0.35s cubic-bezier(.22,1,.36,1) both; }
+    #joystick-knob { width: 48px; height: 48px; will-change: transform; transform: translate3d(0,0,0); }
+    #event-banner { animation: bannerPop 0.3s cubic-bezier(.22,1,.36,1) both; }
   </style>
 </head>
 <body class="bg-cream-bg text-cream-charcoal antialiased">
   <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
   <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
-  <div id="event-banner-wrap" class="fixed top-16 left-1/2 -translate-x-1/2 z-[85] pointer-events-none w-[92%] max-w-md flex justify-center"></div>
+  <div id="event-banner-wrap" class="fixed top-[74px] left-1/2 -translate-x-1/2 z-[85] pointer-events-none w-[92%] max-w-md flex justify-center"></div>
 
   <!-- LOGIN -->
-  <section id="view-login">
-    <div class="anim-enter w-full max-w-md bg-cream-card/95 backdrop-blur-sm border border-cream-border rounded-3xl p-6 sm:p-8 shadow-soft">
+  <section id="view-login" class="view-layer">
+    <div id="login-card" class="anim-enter w-full max-w-md bg-cream-card/95 backdrop-blur-md border border-cream-border rounded-3xl p-6 sm:p-8 shadow-soft">
       <div class="flex flex-col items-center text-center mb-6">
         <div class="animate-float w-16 h-16 rounded-3xl bg-gradient-to-br from-cream-coral via-cream-gold to-cream-sage p-1 shadow-md mb-3">
           <div class="w-full h-full rounded-[20px] bg-cream-card flex items-center justify-center">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cream-coral to-cream-lavender shadow-inner"></div>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cream-coral to-cream-lavender"></div>
           </div>
         </div>
         <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">HIHU.io PRO</h1>
-        <p class="text-xs sm:text-sm text-cream-muted mt-1">100% Firebase Realtime • Smooth HiDPI Engine</p>
         <p id="env-hint" class="text-[11px] text-cream-coral font-medium mt-1"></p>
       </div>
       <div class="space-y-2.5">
         <div>
-          <label for="login-nickname" class="block text-xs font-semibold text-cream-muted mb-1.5 ml-1">Nama Panggilan (Guest)</label>
-          <input id="login-nickname" type="text" maxlength="16" placeholder="Nama sel Guest (2–16 karakter)..."
+          <label for="login-nickname" class="block text-xs font-semibold text-cream-muted mb-1.5 ml-1">Nama Panggilan</label>
+          <input id="login-nickname" type="text" maxlength="16" placeholder="Nama sel (2–16 karakter)..."
             class="w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-medium focus:outline-none focus:border-cream-coral transition" />
         </div>
-        <button type="button" onclick="handleLogin('Guest')" class="btn-press w-full py-3.5 px-4 rounded-2xl bg-cream-charcoal text-white font-semibold text-sm shadow-md">
-          Masuk sebagai Guest (Online)
+        <button type="button" onclick="handleLogin('Guest')" class="btn-anim w-full py-3.5 px-4 rounded-2xl bg-cream-charcoal text-white font-semibold text-sm shadow-md">
+          Masuk sebagai Guest
         </button>
-        <button type="button" onclick="handleLogin('Google')" class="btn-press w-full py-3.5 px-4 rounded-2xl bg-cream-card border border-cream-border font-semibold text-sm shadow-sm">
+        <button type="button" onclick="handleLogin('Google')" class="btn-anim w-full py-3.5 px-4 rounded-2xl bg-cream-card border border-cream-border font-semibold text-sm shadow-sm">
           Lanjutkan dengan Google
         </button>
-        <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-          <button type="button" onclick="handleLogin('TikTok')" class="btn-press py-3 px-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-sm">TikTok</button>
-          <button type="button" onclick="handleLogin('Discord')" class="btn-press py-3 px-3 rounded-2xl bg-cream-lavender/20 border border-cream-lavender/40 font-semibold text-sm">Discord</button>
-        </div>
       </div>
     </div>
   </section>
 
   <!-- LOBBY -->
-  <section id="view-lobby" class="is-hidden p-3 sm:p-6">
+  <section id="view-lobby" class="view-layer is-hidden p-3 sm:p-6">
     <div class="max-w-6xl mx-auto flex flex-col gap-4 pb-12">
-      <header class="anim-enter bg-cream-card/95 backdrop-blur-sm border border-cream-border rounded-3xl px-4 sm:px-6 py-3.5 shadow-soft flex flex-wrap items-center justify-between gap-3">
+      <header class="anim-enter bg-cream-card/95 backdrop-blur-md border border-cream-border rounded-3xl px-4 sm:px-6 py-3.5 shadow-soft flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 flex-wrap">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cream-coral to-cream-gold flex items-center justify-center text-white font-display font-extrabold shadow-sm">H</div>
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cream-coral to-cream-gold flex items-center justify-center text-white font-display font-extrabold">H</div>
           <span class="font-display font-extrabold text-lg">HIHU.io PRO</span>
-          <span id="lobby-auth-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-soft text-cream-muted no-wrap-badge">Guest</span>
-          <span id="firebase-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cream-gold/35 text-cream-charcoal no-wrap-badge">Connecting...</span>
+          <span id="lobby-auth-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-soft text-cream-muted no-wrap">Guest</span>
+          <span id="firebase-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cream-gold/35 text-cream-charcoal no-wrap">Connecting...</span>
         </div>
         <div class="flex items-center gap-2">
-          <button type="button" onclick="toggleFullscreen('portrait')" title="Fullscreen Portrait" class="btn-press px-2.5 py-2 rounded-2xl bg-cream-soft border border-cream-border text-xs font-bold">⛶ V</button>
-          <button type="button" onclick="toggleFullscreen('landscape')" title="Fullscreen Landscape" class="btn-press px-2.5 py-2 rounded-2xl bg-cream-soft border border-cream-border text-xs font-bold">⛶ L</button>
-          <div class="flex items-center gap-1.5 bg-cream-soft border border-cream-border px-3 py-1.5 rounded-2xl no-wrap-badge">
+          <button type="button" onclick="toggleFullscreen('portrait')" title="Fullscreen Vertical" class="btn-anim px-2.5 py-2 rounded-2xl bg-cream-soft border border-cream-border text-xs font-bold">⛶ V</button>
+          <button type="button" onclick="toggleFullscreen('landscape')" title="Fullscreen Landscape" class="btn-anim px-2.5 py-2 rounded-2xl bg-cream-soft border border-cream-border text-xs font-bold">⛶ L</button>
+          <div class="flex items-center gap-1.5 bg-cream-soft border border-cream-border px-3 py-1.5 rounded-2xl no-wrap">
             <span class="w-5 h-5 rounded-full bg-cream-gold text-xs font-extrabold flex items-center justify-center">¢</span>
             <span id="lobby-coins" class="font-bold text-sm">300</span>
           </div>
-          <button type="button" onclick="logoutAccount()" class="btn-press px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-semibold">Logout</button>
+          <button type="button" onclick="logoutAccount()" class="btn-anim px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-semibold">Logout</button>
         </div>
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <!-- Profile Card -->
-        <div class="anim-enter anim-delay-1 lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-3">
+        <!-- Profile -->
+        <div class="anim-enter anim-d1 lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-3">
           <div class="flex items-center gap-3">
-            <canvas id="profile-skin-canvas" width="152" height="152" class="w-[72px] h-[72px] rounded-full shrink-0"></canvas>
+            <canvas id="profile-skin-canvas" width="160" height="160" class="w-[74px] h-[74px] rounded-full shrink-0"></canvas>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <h2 id="profile-name" class="font-display font-bold text-lg truncate">Pemain</h2>
-                <button type="button" onclick="openEditNameModal()" class="btn-press text-[11px] px-2 py-0.5 rounded-lg bg-cream-soft font-bold">Ubah</button>
+                <button type="button" onclick="openEditNameModal()" class="btn-anim text-[11px] px-2 py-0.5 rounded-lg bg-cream-soft font-bold">Ubah</button>
               </div>
               <div class="flex items-center gap-1.5 text-[11px] text-cream-muted mt-0.5">
                 <span class="truncate">UID: <strong id="profile-uid" class="font-mono text-cream-charcoal">-</strong></span>
-                <button type="button" onclick="copyText(userState.authUid, 'UID disalin!')" class="btn-press px-1.5 py-0.5 rounded bg-cream-soft text-[10px] font-bold">Salin</button>
+                <button type="button" onclick="copyText(userState.publicUid, 'UID disalin!')" class="btn-anim px-1.5 py-0.5 rounded bg-cream-soft text-[10px] font-bold">Salin</button>
               </div>
               <div class="text-xs text-cream-muted mt-0.5">Lv. <strong id="profile-level">1</strong>/1000 • <span id="hdr-rank-tier" class="font-bold text-cream-lavender">Wood III</span></div>
               <div class="w-full h-2 rounded-full bg-cream-soft overflow-hidden mt-2">
@@ -158,49 +150,49 @@
           </div>
         </div>
 
-        <!-- Play Card -->
-        <div class="anim-enter anim-delay-2 lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft flex flex-col gap-3">
+        <!-- Play -->
+        <div class="anim-enter anim-d2 lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase text-cream-muted">Pilihan Arena</span>
-            <span id="selected-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-sage/20">Public • Auto Room</span>
+            <span class="text-xs font-bold uppercase text-cream-muted">Mode</span>
+            <span id="selected-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-sage/20">Arena Otomatis</span>
           </div>
-          <button type="button" onclick="selectQuickMode('public')" id="btn-mode-public" class="btn-press w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm">Arena Publik Permanen (3 Server)</button>
-          <button type="button" onclick="selectQuickMode('ranked')" id="btn-mode-ranked" class="btn-press w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm">Ranked Battle Royale</button>
-          <button type="button" onclick="handlePlayButton()" style="background:#E8996B" class="btn-press play-pulse w-full py-4 rounded-2xl text-white font-display font-extrabold text-lg shadow-lg">PLAY</button>
+          <button type="button" onclick="selectQuickMode('public')" id="btn-mode-public" class="btn-anim w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm">Arena Otomatis</button>
+          <button type="button" onclick="selectQuickMode('ranked')" id="btn-mode-ranked" class="btn-anim w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm">Ranked Battle Royale</button>
+          <button type="button" onclick="handlePlayButton()" style="background:#E8996B" class="btn-anim play-ring w-full py-4 rounded-2xl text-white font-display font-extrabold text-lg shadow-lg">PLAY</button>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="openModal('modal-skins')" class="btn-press py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs">Skin Shop (70)</button>
-            <button type="button" onclick="openModal('modal-rooms')" class="btn-press py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs">Panel Room</button>
+            <button type="button" onclick="openModal('modal-skins')" class="btn-anim py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs">Skin Shop</button>
+            <button type="button" onclick="openModal('modal-rooms')" class="btn-anim py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs">Daftar Room</button>
           </div>
         </div>
 
-        <!-- Leaderboard Card -->
-        <div class="anim-enter anim-delay-3 lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-3">
-          <h3 class="font-display font-bold text-base">Papan Peringkat Realtime</h3>
+        <!-- Papan Peringkat -->
+        <div class="anim-enter anim-d3 lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-3">
+          <h3 class="font-display font-bold text-base">Papan Peringkat</h3>
           <div class="grid grid-cols-3 gap-1 bg-cream-bg p-1 rounded-2xl border border-cream-border">
-            <button type="button" onclick="switchLeaderboardTab('rank')" id="lb-tab-rank" class="btn-press py-2 rounded-xl text-xs font-bold bg-cream-card shadow-sm">Top Rank</button>
-            <button type="button" onclick="switchLeaderboardTab('level')" id="lb-tab-level" class="btn-press py-2 rounded-xl text-xs font-semibold text-cream-muted">Top Level</button>
-            <button type="button" onclick="switchLeaderboardTab('mass')" id="lb-tab-mass" class="btn-press py-2 rounded-xl text-xs font-semibold text-cream-muted">Top Massa</button>
+            <button type="button" onclick="switchLeaderboardTab('rank')" id="lb-tab-rank" class="btn-anim py-2 rounded-xl text-xs font-bold bg-cream-card shadow-sm">Top Rank</button>
+            <button type="button" onclick="switchLeaderboardTab('level')" id="lb-tab-level" class="btn-anim py-2 rounded-xl text-xs font-semibold text-cream-muted">Top Level</button>
+            <button type="button" onclick="switchLeaderboardTab('mass')" id="lb-tab-mass" class="btn-anim py-2 rounded-xl text-xs font-semibold text-cream-muted">Top Massa</button>
           </div>
           <div id="leaderboard-list" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Rooms -->
-        <div class="anim-enter anim-delay-2 lg:col-span-6 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
+        <!-- Daftar Room -->
+        <div class="anim-enter anim-d2 lg:col-span-6 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-display font-bold text-base">Room Publik Permanen & Private</h3>
-            <button type="button" onclick="openModal('modal-rooms')" class="btn-press px-3 py-1.5 rounded-xl bg-cream-sage/20 text-xs font-bold">+ Buat Private</button>
+            <h3 class="font-display font-bold text-base">Daftar Room</h3>
+            <button type="button" onclick="openModal('modal-rooms')" class="btn-anim px-3 py-1.5 rounded-xl bg-cream-sage/20 text-xs font-bold">+ Buat Room</button>
           </div>
           <div id="lobby-quick-rooms" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
 
         <!-- Friendlist -->
-        <div class="anim-enter anim-delay-3 lg:col-span-6 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
-          <h3 class="font-display font-bold text-base mb-3">Friendlist Realtime</h3>
+        <div class="anim-enter anim-d3 lg:col-span-6 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
+          <h3 class="font-display font-bold text-base mb-3">Friendlist</h3>
           <div class="flex gap-2 mb-3">
-            <input id="add-friend-input" type="text" maxlength="28" placeholder="Nama atau UID pemain..." class="flex-1 px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs focus:outline-none focus:border-cream-coral" />
-            <button type="button" onclick="handleAddFriend()" class="btn-press px-4 py-2 rounded-2xl bg-cream-charcoal text-white text-xs font-bold">Add Friend</button>
+            <input id="add-friend-input" type="text" maxlength="20" placeholder="Nama atau UID (8 digit)..." class="flex-1 px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs focus:outline-none focus:border-cream-coral" />
+            <button type="button" onclick="handleAddFriend()" class="btn-anim px-4 py-2 rounded-2xl bg-cream-charcoal text-white text-xs font-bold">Add Friend</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="bg-cream-bg border border-cream-border rounded-2xl p-3">
@@ -223,17 +215,23 @@
       <h3 class="font-display font-extrabold text-lg">Ubah Nama</h3>
       <input id="edit-name-input" type="text" maxlength="16" class="mt-3 w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-semibold" />
       <div class="grid grid-cols-2 gap-2 mt-4">
-        <button type="button" onclick="closeModal('modal-edit-name')" class="btn-press py-2.5 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
-        <button type="button" onclick="saveEditedName()" class="btn-press py-2.5 rounded-2xl bg-cream-charcoal text-white font-bold text-xs">Simpan</button>
+        <button type="button" onclick="closeModal('modal-edit-name')" class="btn-anim py-2.5 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
+        <button type="button" onclick="saveEditedName()" class="btn-anim py-2.5 rounded-2xl bg-cream-charcoal text-white font-bold text-xs">Simpan</button>
       </div>
     </div>
   </div>
 
   <div id="modal-skins" class="fixed inset-0 z-[70] bg-cream-charcoal/45 hidden items-center justify-center p-3 sm:p-6 backdrop-blur-[2px]">
     <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-cream-border flex items-center justify-between">
-        <h3 class="font-display font-extrabold text-lg">Skin Shop (70 Skin Berpola)</h3>
-        <button type="button" onclick="closeModal('modal-skins')" class="btn-press px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
+      <div class="px-5 py-4 border-b border-cream-border flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-display font-extrabold text-lg">Skin Shop</h3>
+        <div class="flex items-center gap-2">
+          <label class="btn-anim px-3 py-1.5 rounded-xl bg-cream-gold/30 text-xs font-bold cursor-pointer">
+            Muat PNG ZIP
+            <input id="zip-skin-input" type="file" accept="image/png,.png" multiple class="hidden" />
+          </label>
+          <button type="button" onclick="closeModal('modal-skins')" class="btn-anim px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
+        </div>
       </div>
       <div id="skins-grid" class="flex-1 p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-3 bg-cream-bg/50"></div>
     </div>
@@ -242,97 +240,146 @@
   <div id="modal-rooms" class="fixed inset-0 z-[70] bg-cream-charcoal/45 hidden items-center justify-center p-3 sm:p-6 backdrop-blur-[2px]">
     <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-cream-border flex items-center justify-between">
-        <h3 class="font-display font-extrabold text-lg">Panel Room Realtime</h3>
-        <button type="button" onclick="closeModal('modal-rooms')" class="btn-press px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
+        <h3 class="font-display font-extrabold text-lg">Daftar Room</h3>
+        <button type="button" onclick="closeModal('modal-rooms')" class="btn-anim px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-5">
-        <div>
-          <h4 class="font-display font-bold text-sm mb-2">3 Room Publik Permanen</h4>
-          <div id="public-rooms-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
-        </div>
-        <div>
-          <h4 class="font-display font-bold text-sm mb-2">Room Private Aktif (Otomatis Hilang Jika Kosong)</h4>
-          <div id="private-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2.5">
-            <h4 class="font-display font-bold text-sm">Buat Room Private</h4>
-            <input id="custom-private-name" type="text" maxlength="20" placeholder="Nama Room Private" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
-            <button type="button" onclick="createPrivateRoom()" class="btn-press w-full py-2.5 rounded-xl bg-cream-lavender text-white font-bold text-xs">Buat & Masuk Private</button>
+        <div id="public-rooms-list" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+        <div id="custom-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2">
+            <h4 class="font-display font-bold text-xs">Buat Room Publik</h4>
+            <input id="custom-public-name" type="text" maxlength="20" placeholder="Nama Room Publik" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
+            <button type="button" onclick="createPublicRoom()" class="btn-anim w-full py-2 rounded-xl bg-cream-sage text-white font-bold text-xs">Buat & Masuk</button>
           </div>
-          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2.5">
-            <h4 class="font-display font-bold text-sm">Gabung Pakai ID Room</h4>
-            <input id="join-room-id-input" type="text" maxlength="32" placeholder="Masukkan ID Room..." class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs font-mono" />
-            <button type="button" onclick="joinRoomById()" class="btn-press w-full py-2.5 rounded-xl bg-cream-charcoal text-white font-bold text-xs">Gabung Room</button>
+          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2">
+            <h4 class="font-display font-bold text-xs">Buat Room Private</h4>
+            <input id="custom-private-name" type="text" maxlength="20" placeholder="Nama Room Private" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
+            <input id="custom-private-pass" type="password" maxlength="16" placeholder="Password (Wajib)" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
+            <button type="button" onclick="createPrivateRoom()" class="btn-anim w-full py-2 rounded-xl bg-cream-lavender text-white font-bold text-xs">Buat & Masuk</button>
+          </div>
+          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2">
+            <h4 class="font-display font-bold text-xs">Gabung ID Room</h4>
+            <input id="join-room-id-input" type="text" maxlength="6" placeholder="ID 6 digit..." class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs font-mono" />
+            <button type="button" onclick="joinRoomById()" class="btn-anim w-full py-2 rounded-xl bg-cream-charcoal text-white font-bold text-xs">Gabung</button>
           </div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Invite Friend Modal inside Private Room -->
+  <div id="modal-room-password" class="fixed inset-0 z-[82] bg-cream-charcoal/55 hidden items-center justify-center p-4 backdrop-blur-[2px]">
+    <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-xs p-5 shadow-2xl">
+      <h3 class="font-display font-extrabold text-base">Masukkan Password</h3>
+      <p id="pw-room-label" class="text-xs text-cream-muted mt-0.5 truncate"></p>
+      <input id="pw-room-input" type="password" maxlength="16" placeholder="Password room..." class="mt-3 w-full px-3.5 py-2.5 rounded-2xl bg-cream-bg border border-cream-border text-sm" />
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="closeModal('modal-room-password')" class="btn-anim py-2.5 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
+        <button type="button" onclick="submitRoomPassword()" class="btn-anim py-2.5 rounded-2xl bg-cream-lavender text-white font-bold text-xs">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-delete-friend" class="fixed inset-0 z-[82] bg-cream-charcoal/55 hidden items-center justify-center p-4 backdrop-blur-[2px]">
+    <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-xs p-5 shadow-2xl text-center">
+      <h3 class="font-display font-extrabold text-base">Konfirmasi Hapus</h3>
+      <p class="text-xs text-cream-muted mt-2">Anda yakin ingin menghapus daftar teman ini</p>
+      <p id="del-friend-name" class="text-sm font-bold text-cream-charcoal mt-1"></p>
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="closeModal('modal-delete-friend')" class="btn-anim py-2.5 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
+        <button type="button" onclick="confirmDeleteFriend()" class="btn-anim py-2.5 rounded-2xl bg-cream-rose text-white font-bold text-xs">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-ranked-wait" class="fixed inset-0 z-[82] bg-cream-charcoal/60 hidden items-center justify-center p-4 backdrop-blur-[3px]">
+    <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center">
+      <h3 class="font-display font-extrabold text-xl">Ruang Tunggu Ranked</h3>
+      <p class="text-xs text-cream-muted mt-1">Target 20 pemain • ID: <span id="rk-wait-id" class="font-mono font-bold text-cream-charcoal">-</span></p>
+      <div class="my-5 flex items-center justify-center gap-6">
+        <div><div class="text-[10px] font-bold uppercase text-cream-muted">Pemain</div><div id="rk-wait-count" class="font-display font-extrabold text-2xl text-cream-coral">1/20</div></div>
+        <div class="h-10 w-px bg-cream-border"></div>
+        <div><div class="text-[10px] font-bold uppercase text-cream-muted">Timer</div><div id="rk-wait-timer" class="font-display font-extrabold text-2xl text-cream-lavender">6s</div></div>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-cream-soft overflow-hidden mb-5">
+        <div id="rk-wait-bar" class="h-full bg-gradient-to-r from-cream-coral to-cream-lavender transition-all duration-300" style="width:5%"></div>
+      </div>
+      <button type="button" onclick="cancelRankedWait()" class="btn-anim w-full py-3 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
+    </div>
+  </div>
+
   <div id="modal-invite-friends" class="fixed inset-0 z-[80] bg-cream-charcoal/50 hidden items-center justify-center p-4 backdrop-blur-[2px]">
     <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-md max-h-[80vh] flex flex-col p-5 shadow-2xl">
       <div class="flex items-center justify-between mb-3">
-        <h3 class="font-display font-extrabold text-base">Undang Teman ke Room</h3>
-        <button type="button" onclick="closeModal('modal-invite-friends')" class="btn-press px-2.5 py-1 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
+        <h3 class="font-display font-extrabold text-base">Daftar Teman</h3>
+        <button type="button" onclick="closeModal('modal-invite-friends')" class="btn-anim px-2.5 py-1 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
       </div>
       <div id="invite-friends-list" class="flex-1 overflow-y-auto space-y-2"></div>
     </div>
   </div>
 
-  <div id="modal-result" class="fixed inset-0 z-[75] bg-cream-charcoal/55 hidden items-center justify-center p-4 backdrop-blur-[2px]">
+  <div id="modal-result" class="fixed inset-0 z-[85] bg-cream-charcoal/55 hidden items-center justify-center p-4 backdrop-blur-[2px]">
     <div class="anim-enter bg-cream-card border border-cream-border rounded-3xl w-full max-w-md p-6 shadow-2xl text-center">
       <h3 class="font-display font-extrabold text-xl">Sesi Selesai</h3>
-      <div class="grid grid-cols-3 gap-2 my-4">
-        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">Massa</div><div id="res-mass" class="font-extrabold text-base">0</div></div>
-        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">Coin</div><div id="res-coins" class="font-extrabold text-base text-cream-coral">+0</div></div>
-        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">XP</div><div id="res-xp" class="font-extrabold text-base text-cream-sage">+0</div></div>
+      <p id="res-note" class="text-[11px] text-cream-muted mt-1"></p>
+      <div class="grid grid-cols-4 gap-2 my-4">
+        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2"><div class="text-[9px] text-cream-muted">Massa</div><div id="res-mass" class="font-extrabold text-sm">0</div></div>
+        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2"><div class="text-[9px] text-cream-muted">Coin</div><div id="res-coins" class="font-extrabold text-sm text-cream-coral">+0</div></div>
+        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2"><div class="text-[9px] text-cream-muted">XP Lv</div><div id="res-xp" class="font-extrabold text-sm text-cream-sage">+0</div></div>
+        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2"><div class="text-[9px] text-cream-muted">XP Rank</div><div id="res-rxp" class="font-extrabold text-sm text-cream-lavender">+0</div></div>
       </div>
-      <button type="button" onclick="closeModal('modal-result')" class="btn-press w-full py-3.5 rounded-2xl bg-cream-charcoal text-white font-display font-bold text-sm">Kembali ke Menu</button>
+      <button type="button" onclick="closeModal('modal-result')" class="btn-anim w-full py-3.5 rounded-2xl bg-cream-charcoal text-white font-display font-bold text-sm">Kembali ke Menu</button>
     </div>
   </div>
 
   <!-- GAME -->
-  <section id="view-game" class="is-hidden">
+  <section id="view-game" class="view-layer is-hidden">
     <canvas id="game-canvas" class="block w-full h-full"></canvas>
 
-    <!-- HUD Top Left -->
-    <div class="fixed top-3 left-3 z-20 bg-cream-card/90 backdrop-blur-sm border border-cream-border rounded-2xl px-3 py-2 shadow-pill flex flex-wrap items-center gap-2.5 max-w-[68vw]">
-      <div><div class="text-[9px] font-bold uppercase text-cream-muted leading-none">Massa</div><div id="hud-mass" class="font-display font-extrabold text-lg leading-tight">35</div></div>
-      <div class="h-7 w-px bg-cream-border"></div>
+    <!-- HUD Top Bar -->
+    <div class="fixed top-3 left-3 z-20 bg-cream-card/92 backdrop-blur-sm border border-cream-border rounded-2xl px-3 py-2 shadow-pill flex flex-wrap items-center gap-2 max-w-[74vw]">
+      <div><div class="text-[9px] font-bold uppercase text-cream-muted leading-none">Massa</div><div id="hud-mass" class="font-display font-extrabold text-base leading-tight">38</div></div>
+      <div class="h-6 w-px bg-cream-border"></div>
+      <div><div class="text-[9px] font-bold uppercase text-cream-muted leading-none">Nyawa</div><div id="hud-lives" class="font-display font-extrabold text-xs text-cream-rose leading-tight">❤️❤️❤️</div></div>
+      <div class="h-6 w-px bg-cream-border"></div>
+      <div><div class="text-[9px] font-bold uppercase text-cream-muted leading-none">Waktu</div><div id="hud-timer" class="font-display font-extrabold text-xs font-mono leading-tight">20:00</div></div>
+      <div class="h-6 w-px bg-cream-border hidden sm:block"></div>
       <div class="min-w-0">
-        <div id="hud-room-name" class="text-xs font-bold truncate max-w-[140px]">Arena</div>
-        <div class="flex items-center gap-1 text-[10px] text-cream-muted font-mono">
-          <span>ID: <span id="hud-room-id">-</span></span>
-          <button type="button" onclick="copyText(session?.room?.id || '', 'ID Room disalin!')" class="btn-press px-1.5 py-0.5 rounded bg-cream-soft text-[9px] font-bold text-cream-charcoal">Salin</button>
+        <div class="flex items-center gap-1.5 text-xs font-bold truncate max-w-[170px]">
+          <span id="hud-room-name" class="truncate">Arena</span>
+          <span class="text-[10px] text-cream-muted font-mono">#<span id="hud-room-id">-</span></span>
+          <button type="button" onclick="copyText(session?.room?.id || '', 'ID Room disalin!')" class="btn-anim px-1.5 py-0.5 rounded bg-cream-soft text-[9px] font-bold">Salin</button>
+        </div>
+        <div class="text-[10px] text-cream-muted truncate">
+          <span id="hud-player-name">-</span> • UID <span id="hud-player-uid" class="font-mono">-</span> • Lv.<span id="hud-player-lv">1</span> • <span id="hud-player-rank">Wood III</span> • ¢<span id="hud-player-coins">0</span>
         </div>
       </div>
-      <button type="button" id="btn-invite-private" onclick="openInviteFriendsModal()" class="hidden btn-press px-2.5 py-1.5 rounded-xl bg-cream-lavender text-white text-[11px] font-bold">Undang</button>
-      <button type="button" onclick="toggleFullscreen('landscape')" class="btn-press px-2 py-1.5 rounded-xl bg-cream-soft border border-cream-border text-[10px] font-bold">⛶</button>
-      <button type="button" onclick="exitCurrentMatch()" class="btn-press px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-[11px] font-bold">Keluar</button>
+      <button type="button" id="btn-invite-private" onclick="openInviteFriendsModal()" class="hidden btn-anim px-2.5 py-1.5 rounded-xl bg-cream-lavender text-white text-[11px] font-bold">Undang</button>
+      <button type="button" onclick="toggleFullscreen('portrait')" class="btn-anim px-2 py-1.5 rounded-xl bg-cream-soft border border-cream-border text-[10px] font-bold">⛶V</button>
+      <button type="button" onclick="toggleFullscreen('landscape')" class="btn-anim px-2 py-1.5 rounded-xl bg-cream-soft border border-cream-border text-[10px] font-bold">⛶L</button>
+      <button type="button" onclick="exitCurrentMatch()" class="btn-anim px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-[11px] font-bold">Keluar</button>
     </div>
 
-    <!-- HUD Top Right: Live Top Massa Leaderboard -->
-    <div class="fixed top-3 right-3 z-20 bg-cream-card/90 backdrop-blur-sm border border-cream-border rounded-2xl p-2.5 shadow-pill w-44">
-      <div class="text-[10px] font-bold uppercase text-cream-muted mb-1">Top Massa Room</div>
+    <!-- HUD Top Right: Top Massa -->
+    <div class="fixed top-3 right-3 z-20 bg-cream-card/92 backdrop-blur-sm border border-cream-border rounded-2xl p-2.5 shadow-pill w-44">
+      <div class="text-[10px] font-bold uppercase text-cream-muted mb-1">Top Massa</div>
       <div id="hud-live-lb" class="space-y-0.5 text-[11px]"></div>
     </div>
 
-    <!-- Minimap (bottom center-right on mobile, above buttons or top-right below LB) -->
-    <div class="fixed right-3 bottom-[106px] sm:bottom-5 sm:right-[168px] z-20 rounded-2xl overflow-hidden border-2 border-cream-border bg-cream-card/85 shadow-pill">
-      <canvas id="minimap-canvas" width="110" height="110" class="w-[88px] h-[88px] sm:w-[110px] sm:h-[110px] block"></canvas>
+    <!-- Minimap -->
+    <div class="fixed right-3 bottom-[112px] sm:bottom-5 sm:right-[168px] z-20 rounded-2xl overflow-hidden border-2 border-cream-border bg-cream-card/90 shadow-pill">
+      <canvas id="minimap-canvas" width="128" height="128" class="w-[96px] h-[96px] sm:w-[128px] sm:h-[128px] block"></canvas>
     </div>
 
     <!-- Multitouch Joystick -->
-    <div id="joystick-zone" class="z-20 rounded-full bg-cream-card/65 border-2 border-cream-border shadow-soft backdrop-blur-[2px]">
+    <div id="joystick-zone" class="z-20 rounded-full bg-cream-card/70 border-2 border-cream-border shadow-soft backdrop-blur-[2px]">
       <div id="joystick-knob" class="rounded-full bg-cream-charcoal/90 border-2 border-white shadow-md pointer-events-none"></div>
     </div>
 
-    <!-- Multitouch Action Buttons -->
+    <!-- Multitouch Buttons -->
     <div class="fixed right-4 bottom-5 z-20 flex items-end gap-3">
-      <button type="button" id="btn-ctrl-eject" style="width:60px;height:60px" class="btn-press rounded-full bg-cream-card/95 border-2 border-cream-sage font-extrabold text-[10px] text-cream-charcoal shadow-soft">EJECT<br><span class="text-[8px] font-semibold text-cream-muted">HOLD</span></button>
-      <button type="button" id="btn-ctrl-split" style="width:74px;height:74px;background:linear-gradient(135deg,#E8996B,#E58C9E)" class="btn-press rounded-full text-white border-2 border-white font-extrabold text-xs shadow-lg">SPLIT</button>
+      <button type="button" id="btn-ctrl-eject" style="width:62px;height:62px" class="btn-anim rounded-full bg-cream-card/95 border-2 border-cream-sage font-extrabold text-[10px] text-cream-charcoal shadow-soft">EJECT<br><span class="text-[8px] font-semibold text-cream-muted">HOLD</span></button>
+      <button type="button" id="btn-ctrl-split" style="width:76px;height:76px;background:linear-gradient(135deg,#E8996B,#E58C9E)" class="btn-anim rounded-full text-white border-2 border-white font-extrabold text-xs shadow-lg">SPLIT</button>
     </div>
   </section>
 
@@ -376,53 +423,93 @@
   </script>
 
   <script>
-    // ===================== CONSTANTS & PERMANENT ROOMS =====================
-    const WORLD_SIZE = 3200;
-    const FOOD_TARGET = 380;
-    const TRAP_COUNT = 10;
+    // ===================== CONSTANTS & WORLD (14.000 x 14.000) =====================
+    const WORLD_SIZE = 14000;
+    const FOOD_TARGET = 1250;
+    const TRAP_COUNT = 40;
+    const BOT_TARGET = 34;
+    const MATCH_DURATION_SEC = 1200; // 20 menit
+    const MAX_ROOM_PLAYERS = 50;
+    const RANKED_TARGET = 20;
+
     const PERMANENT_PUBLIC_ROOMS = [
-      { id: 'pub_asia_1', name: 'Publik #1 • Santai', type: 'public', permanent: true },
-      { id: 'pub_asia_2', name: 'Publik #2 • Cepat', type: 'public', permanent: true },
-      { id: 'pub_asia_3', name: 'Publik #3 • Pro', type: 'public', permanent: true }
+      { id: '100001', name: 'Arena 1', type: 'public', permanent: true, maxPlayers: MAX_ROOM_PLAYERS },
+      { id: '100002', name: 'Arena 2', type: 'public', permanent: true, maxPlayers: MAX_ROOM_PLAYERS },
+      { id: '100003', name: 'Arena 3', type: 'public', permanent: true, maxPlayers: MAX_ROOM_PLAYERS }
     ];
+
     const RANK_STEPS = [
-      { name: 'Wood III', min: 0, aura: null },
-      { name: 'Wood II', min: 200, aura: '#C8A882' },
-      { name: 'Wood I', min: 500, aura: '#B08968' },
-      { name: 'Stone III', min: 950, aura: '#94A3B8' },
-      { name: 'Gold I', min: 5000, aura: '#F2CC8F' },
-      { name: 'Diamond', min: 15000, aura: '#7CC6FE' },
-      { name: 'Primordial', min: 50000, aura: '#C084FC' }
+      { name: 'Wood III', min: 0, fire: null },
+      { name: 'Wood II', min: 200, fire: ['#A8A29E', '#E7E5E4'] },
+      { name: 'Wood I', min: 500, fire: ['#D97706', '#FDE68A'] },
+      { name: 'Stone III', min: 950, fire: ['#475569', '#E2E8F0'] },
+      { name: 'Gold I', min: 5000, fire: ['#F59E0B', '#FEF08A'] },
+      { name: 'Diamond', min: 15000, fire: ['#0284C7', '#BAE6FD'] },
+      { name: 'Primordial', min: 50000, fire: ['#9333EA', '#F5D0FE'] }
     ];
+
+    const ZIP_SKIN_FILES = [
+      '1797601801687.png', '1797601807019.png', '1797601819019.png', '1797601825295.png',
+      '1797601832365.png', '1797601839236.png', '1797601845769.png', '1797601873942.png'
+    ];
+    const zipSkinImages = {}; // Slot loader untuk file PNG dari ZIP
+
+    const BOT_NAMES = [
+      // Eropa
+      'Lukas_DE', 'Bjorn_NO', 'Mateo_ES', 'Soren_DK', 'Klara_NL', 'Henri_FR', 'Elena_IT',
+      // Asia
+      'Haruto_JP', 'Minji_KR', 'Kenji_JP', 'ZhiWei_CN', 'Ryu_SG', 'Aoi_TH', 'Sora_KR',
+      // Indonesia
+      'BudiSantuy', 'RakaBandung', 'SitiNgebut', 'AsepGalau', 'DimasPro', 'NisaMakan', 'AgusMabar',
+      // Kocak / Random / Absurd / Mix
+      'BaksoUrat99', 'SandalJepit', 'KentangGoreng', 'KucingTerbang', 'NasiUdukOP', 'PecelLeleX', 'TahuBulat_ID', 'CilokRebus', 'OtakKosong', 'MieAyamTurbo', 'AyamGeprekZ', 'EsTehManis'
+    ];
+
     const SKIN_PATTERNS = ['solid', 'stripes', 'swirl', 'polka', 'rings', 'galaxy', 'diamond', 'sunburst'];
     const SKIN_PALETTES = [
       ['#E8996B','#F2CC8F'], ['#7FB69E','#B8E0D2'], ['#9B8EC7','#E58C9E'],
       ['#7CC6FE','#5B8DEF'], ['#F28482','#F7EDE2'], ['#84A59D','#F6BD60'],
-      ['#FF6B6B','#FFE66D'], ['#4ECDC4','#1A535C'], ['#A8DADC','#457B9D'],
-      ['#CDB4DB','#FFC8DD']
+      ['#FF6B6B','#FFE66D'], ['#4ECDC4','#1A535C'], ['#A8DADC','#457B9D'], ['#CDB4DB','#FFC8DD']
     ];
-    const SKINS_CATALOG = Array.from({ length: 70 }, (_, i) => {
-      const pal = SKIN_PALETTES[i % SKIN_PALETTES.length];
-      const pattern = i < 4 ? 'solid' : SKIN_PATTERNS[(i % (SKIN_PATTERNS.length - 1)) + 1];
-      return {
-        id: i < 4 ? `free_${i + 1}` : i < 20 ? `prem_${i - 3}` : `lvl_${i - 19}`,
-        name: i < 4 ? `Klasik #${i + 1}` : i < 20 ? `${pattern[0].toUpperCase() + pattern.slice(1)} #${i - 3}` : `Aura ${pattern} #${i - 19}`,
-        c1: pal[0], c2: pal[1], pattern,
-        category: i < 4 ? 'free' : i < 20 ? 'premium' : 'level',
-        price: i < 20 ? 180 + (i - 4) * 65 : 0,
-        unlockLevel: i < 20 ? 1 : 5 + Math.floor(((i - 20) * 95) / 50)
-      };
-    });
+
+    const SKINS_CATALOG = [
+      ...ZIP_SKIN_FILES.map((file, idx) => {
+        const pal = SKIN_PALETTES[(idx + 2) % SKIN_PALETTES.length];
+        return {
+          id: `zip_${idx + 1}`,
+          file,
+          name: `Vault #${idx + 1}`,
+          c1: pal[0], c2: pal[1],
+          pattern: SKIN_PATTERNS[(idx % (SKIN_PATTERNS.length - 1)) + 1],
+          category: 'premium',
+          price: 100,
+          unlockLevel: 1
+        };
+      }),
+      ...Array.from({ length: 70 }, (_, i) => {
+        const pal = SKIN_PALETTES[i % SKIN_PALETTES.length];
+        const pattern = i < 4 ? 'solid' : SKIN_PATTERNS[(i % (SKIN_PATTERNS.length - 1)) + 1];
+        return {
+          id: i < 4 ? `free_${i + 1}` : i < 20 ? `prem_${i - 3}` : `lvl_${i - 19}`,
+          name: i < 4 ? `Klasik #${i + 1}` : i < 20 ? `${pattern[0].toUpperCase() + pattern.slice(1)} #${i - 3}` : `Aura ${pattern} #${i - 19}`,
+          c1: pal[0], c2: pal[1], pattern,
+          category: i < 4 ? 'free' : i < 20 ? 'premium' : 'level',
+          price: i < 20 ? 100 : 0,
+          unlockLevel: i < 20 ? 1 : 5 + Math.floor(((i - 20) * 95) / 50)
+        };
+      })
+    ];
 
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const getFb = () => (window.fbRealtime && window.fbRealtime.ready ? window.fbRealtime : null);
-    const getSkinById = (id) => SKINS_CATALOG.find(s => s.id === id) || SKINS_CATALOG[0];
+    const getSkinById = (id) => SKINS_CATALOG.find(s => s.id === id) || SKINS_CATALOG[8];
     const massToRadius = (m) => Math.sqrt(Math.max(1, m)) * 4.5;
     const getXpForNextLevel = (lvl) => Math.round(110 + (lvl - 1) * 42 + Math.pow(lvl, 1.35) * 6);
+    const genDigits = (len) => String(Math.floor(Math.pow(10, len - 1) + Math.random() * (Math.pow(10, len) - Math.pow(10, len - 1) - 1)));
     function getRankInfo(rxp) {
       let idx = 0;
       for (let i = RANK_STEPS.length - 1; i >= 0; i--) if (Number(rxp || 0) >= RANK_STEPS[i].min) { idx = i; break; }
-      return { index: idx, tier: RANK_STEPS[idx].name, aura: RANK_STEPS[idx].aura };
+      return { index: idx, tier: RANK_STEPS[idx].name, fire: RANK_STEPS[idx].fire };
     }
     function copyText(txt, okMsg = 'Disalin!') {
       if (!txt) return;
@@ -442,74 +529,104 @@
       }
     }
 
-    // ===================== PATTERNED SKIN RENDERER =====================
+    // ===================== FIRE AURA & SKIN RENDERER (HiDPI + ZIP FALLBACK) =====================
+    function drawFireAura(ctx, x, y, r, fireColors, tSec, tierIdx) {
+      if (!fireColors) return;
+      const flames = 12 + tierIdx * 3;
+      ctx.save();
+      for (let i = 0; i < flames; i++) {
+        const a = (i / flames) * Math.PI * 2 + tSec * (0.95 + tierIdx * 0.14);
+        const flicker = Math.sin(tSec * 10 + i * 2.3) * (5 + tierIdx * 1.8);
+        const fLen = r + 9 + tierIdx * 3.5 + Math.abs(flicker);
+        const bx = x + Math.cos(a) * r, by = y + Math.sin(a) * r;
+        const tx = x + Math.cos(a + Math.sin(tSec * 5 + i) * 0.08) * fLen;
+        const ty = y + Math.sin(a + Math.sin(tSec * 5 + i) * 0.08) * fLen;
+        const perp = a + Math.PI / 2, spread = Math.max(4, r * 0.14);
+        const fg = ctx.createLinearGradient(bx, by, tx, ty);
+        fg.addColorStop(0, fireColors[0]);
+        fg.addColorStop(0.55, fireColors[1]);
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(bx + Math.cos(perp) * spread, by + Math.sin(perp) * spread);
+        ctx.quadraticCurveTo(x + Math.cos(a) * (r + fLen) * 0.52, y + Math.sin(a) * (r + fLen) * 0.52, tx, ty);
+        ctx.quadraticCurveTo(x + Math.cos(a) * (r + fLen) * 0.52, y + Math.sin(a) * (r + fLen) * 0.52, bx - Math.cos(perp) * spread, by - Math.sin(perp) * spread);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     function drawPatternedSkin(ctx, x, y, r, skin, timeSec = 0) {
       ctx.save();
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip();
-      const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
-      grad.addColorStop(0, skin.c2); grad.addColorStop(1, skin.c1);
-      ctx.fillStyle = grad; ctx.fillRect(x - r, y - r, r * 2, r * 2);
-
-      if (skin.pattern === 'stripes') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.38)'; ctx.lineWidth = Math.max(2, r * 0.16);
-        for (let k = -r * 1.4; k <= r * 1.4; k += r * 0.42) {
-          ctx.beginPath(); ctx.moveTo(x + k - r, y - r); ctx.lineTo(x + k + r, y + r); ctx.stroke();
-        }
-      } else if (skin.pattern === 'swirl') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(2, r * 0.11);
-        for (let arm = 0; arm < 3; arm++) {
-          ctx.beginPath();
-          for (let a = 0; a < 2.6; a += 0.25) {
-            const ang = a + arm * (Math.PI * 2 / 3) + timeSec * 0.6;
-            const rr = (a / 2.6) * r * 0.92;
-            const px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr;
-            if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      const loadedImg = skin.file && zipSkinImages[skin.file];
+      if (loadedImg && loadedImg.complete && loadedImg.naturalWidth > 0) {
+        ctx.drawImage(loadedImg, x - r, y - r, r * 2, r * 2);
+      } else {
+        const grad = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r);
+        grad.addColorStop(0, skin.c2); grad.addColorStop(1, skin.c1);
+        ctx.fillStyle = grad; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+        if (skin.pattern === 'stripes') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = Math.max(2, r * 0.16);
+          for (let k = -r * 1.4; k <= r * 1.4; k += r * 0.42) { ctx.beginPath(); ctx.moveTo(x + k - r, y - r); ctx.lineTo(x + k + r, y + r); ctx.stroke(); }
+        } else if (skin.pattern === 'swirl') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(2, r * 0.11);
+          for (let arm = 0; arm < 3; arm++) {
+            ctx.beginPath();
+            for (let a = 0; a < 2.6; a += 0.25) {
+              const ang = a + arm * (Math.PI * 2 / 3) + timeSec * 0.6;
+              const rr = (a / 2.6) * r * 0.92;
+              const px = x + Math.cos(ang) * rr, py = y + Math.sin(ang) * rr;
+              if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
           }
-          ctx.stroke();
-        }
-      } else if (skin.pattern === 'polka') {
-        ctx.fillStyle = 'rgba(255,255,255,0.42)';
-        const dots = [[0,0,0.22],[0.45,-0.32,0.14],[-0.45,-0.25,0.15],[0.38,0.4,0.13],[-0.4,0.38,0.14]];
-        for (const [dx, dy, dr] of dots) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, dr * r, 0, Math.PI * 2); ctx.fill(); }
-      } else if (skin.pattern === 'rings') {
-        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1.5, r * 0.1);
-        [0.35, 0.65].forEach(f => { ctx.beginPath(); ctx.arc(x, y, r * f, 0, Math.PI * 2); ctx.stroke(); });
-      } else if (skin.pattern === 'galaxy') {
-        ctx.fillStyle = 'rgba(255,255,255,0.75)';
-        for (let s = 0; s < 8; s++) {
-          const ang = s * 0.8 + timeSec * 0.35;
-          ctx.beginPath(); ctx.arc(x + Math.cos(ang) * r * (0.28 + (s % 3) * 0.2), y + Math.sin(ang) * r * (0.28 + (s % 2) * 0.25), Math.max(1.2, r * 0.06), 0, Math.PI * 2); ctx.fill();
-        }
-      } else if (skin.pattern === 'diamond') {
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.beginPath(); ctx.moveTo(x, y - r * 0.62); ctx.lineTo(x + r * 0.52, y); ctx.lineTo(x, y + r * 0.62); ctx.lineTo(x - r * 0.52, y); ctx.closePath(); ctx.fill();
-      } else if (skin.pattern === 'sunburst') {
-        ctx.fillStyle = 'rgba(255,255,255,0.28)';
-        for (let b = 0; b < 6; b++) {
-          const a = b * (Math.PI / 3) + timeSec * 0.25;
-          ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, a, a + 0.26); ctx.closePath(); ctx.fill();
+        } else if (skin.pattern === 'polka') {
+          ctx.fillStyle = 'rgba(255,255,255,0.42)';
+          const dots = [[0,0,0.22],[0.45,-0.32,0.14],[-0.45,-0.25,0.15],[0.38,0.4,0.13],[-0.4,0.38,0.14]];
+          for (const [dx, dy, dr] of dots) { ctx.beginPath(); ctx.arc(x + dx * r, y + dy * r, dr * r, 0, Math.PI * 2); ctx.fill(); }
+        } else if (skin.pattern === 'rings') {
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = Math.max(1.5, r * 0.1);
+          [0.35, 0.65].forEach(f => { ctx.beginPath(); ctx.arc(x, y, r * f, 0, Math.PI * 2); ctx.stroke(); });
+        } else if (skin.pattern === 'galaxy') {
+          ctx.fillStyle = 'rgba(255,255,255,0.75)';
+          for (let s = 0; s < 8; s++) {
+            const ang = s * 0.8 + timeSec * 0.35;
+            ctx.beginPath(); ctx.arc(x + Math.cos(ang) * r * (0.28 + (s % 3) * 0.2), y + Math.sin(ang) * r * (0.28 + (s % 2) * 0.25), Math.max(1.2, r * 0.06), 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (skin.pattern === 'diamond') {
+          ctx.fillStyle = 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.moveTo(x, y - r * 0.62); ctx.lineTo(x + r * 0.52, y); ctx.lineTo(x, y + r * 0.62); ctx.lineTo(x - r * 0.52, y); ctx.closePath(); ctx.fill();
+        } else if (skin.pattern === 'sunburst') {
+          ctx.fillStyle = 'rgba(255,255,255,0.28)';
+          for (let b = 0; b < 6; b++) {
+            const a = b * (Math.PI / 3) + timeSec * 0.25;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, a, a + 0.26); ctx.closePath(); ctx.fill();
+          }
         }
       }
-      // glossy highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.26)';
+      ctx.fillStyle = 'rgba(255,255,255,0.24)';
       ctx.beginPath(); ctx.ellipse(x - r * 0.26, y - r * 0.34, r * 0.32, r * 0.16, -0.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
       ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
-      ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = Math.max(1.5, r * 0.06); ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.78)'; ctx.lineWidth = Math.max(1.5, r * 0.06); ctx.stroke();
     }
 
     // ===================== STATE =====================
-    let userState = { isLoggedIn: false, provider: 'Guest', authUid: '', name: '', coins: 300, xp: 0, level: 1, topLevel: 1, matches: 0, topMass: 0, rankPoints: 0, selectedSkinId: 'free_1', ownedSkins: ['free_1','free_2','free_3','free_4'], friends: [], friendRequests: [], invites: [] };
-    let pendingGuestName = '', fbConnected = false, fbUnsubs = [], fbRoomPresence = {}, fbRemotePlayers = {};
+    let userState = { isLoggedIn: false, provider: 'Guest', authUid: '', publicUid: '', name: '', coins: 300, xp: 0, level: 1, topLevel: 1, matches: 0, topMass: 0, rankPoints: 0, selectedSkinId: 'free_1', ownedSkins: ['free_1','free_2','free_3','free_4'], friends: [], friendRequests: [], invites: [] };
+    let pendingGuestName = '', fbConnected = false, fbUnsubs = [], fbRoomPresence = {}, fbRemotePlayers = {}, fbDirectoryMap = {};
     let fbLbParts = { rankPoints: [], level: [], topMass: [] }, fbRemoteLeaderboard = [];
     let fbPresenceRoomId = '', fbPresenceUnsubs = [], fbPresenceSeq = 0, fbLastPushAt = 0;
     let customRooms = [], activeModeType = 'public', currentLbTab = 'rank';
     let gameActive = false, session = null, gameLoopId = null, lastFrameTime = 0;
+    let pendingPwRoom = null, pendingDelFriend = null;
+    let rankedWait = { active: false, roomId: '', timer: 6, intervalId: null, unsub: null, playersCount: 1 };
     const isFbAuthed = () => { const fb = getFb(); return Boolean(fb && fb.auth && fb.auth.currentUser && userState.authUid && fb.auth.currentUser.uid === userState.authUid); };
 
-    // Non-spam banner queue
+    // Banner queue (anti-spam)
     let eventQueue = [], eventBannerActive = false, lastEventBannerAt = {};
-    function pushEventBanner(key, text, bgClass = 'bg-cream-charcoal text-white', cooldownMs = 3500) {
+    function pushEventBanner(key, text, bgClass = 'bg-cream-charcoal text-white', cooldownMs = 3800) {
       const now = Date.now();
       if (lastEventBannerAt[key] && now - lastEventBannerAt[key] < cooldownMs) return;
       lastEventBannerAt[key] = now;
@@ -523,16 +640,15 @@
       const item = eventQueue.shift();
       const wrap = document.getElementById('event-banner-wrap');
       wrap.innerHTML = `<div id="event-banner" class="${item.bgClass} px-4 py-2 rounded-2xl shadow-xl text-xs font-extrabold tracking-wide text-center">${esc(item.text)}</div>`;
-      setTimeout(() => { wrap.innerHTML = ''; eventBannerActive = false; setTimeout(drainEventBanner, 250); }, 2300);
+      setTimeout(() => { wrap.innerHTML = ''; eventBannerActive = false; setTimeout(drainEventBanner, 240); }, 2200);
     }
-
     function showToast(msg, type = 'info') {
       const wrap = document.getElementById('toast-container'), div = document.createElement('div');
       const cls = type === 'success' ? 'bg-cream-sage text-white' : type === 'warn' ? 'bg-cream-coral text-white' : 'bg-cream-charcoal text-white';
       div.className = `${cls} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold text-center anim-enter`;
       div.textContent = msg; wrap.appendChild(div);
       if (wrap.children.length > 3) wrap.firstChild.remove();
-      setTimeout(() => div.remove(), 2400);
+      setTimeout(() => { div.classList.add('anim-exit'); setTimeout(() => div.remove(), 220); }, 2200);
     }
     function setFirebaseStatusBadge(state) {
       const el = document.getElementById('firebase-status-badge');
@@ -554,13 +670,28 @@
       const fb = getFb(), me = userState.authUid, name = String(userState.name || 'Pemain').slice(0, 16);
       try {
         await fb.fns.update(fb.fns.ref(fb.db), {
-          [`users/${me}/authUid`]: me, [`users/${me}/name`]: name, [`users/${me}/coins`]: Number(userState.coins || 0),
-          [`users/${me}/xp`]: Number(userState.xp || 0), [`users/${me}/level`]: Number(userState.level || 1),
-          [`users/${me}/topLevel`]: Number(userState.topLevel || 1), [`users/${me}/matches`]: Number(userState.matches || 0),
-          [`users/${me}/topMass`]: Math.floor(Number(userState.topMass || 0)), [`users/${me}/rankPoints`]: Number(userState.rankPoints || 0),
-          [`users/${me}/selectedSkinId`]: userState.selectedSkinId || 'free_1', [`users/${me}/ownedSkins`]: userState.ownedSkins,
-          [`publicDirectory/players/${me}`]: { authUid: me, name, level: userState.level, rankTier: getRankInfo(userState.rankPoints).tier, currentRoomId: fbPresenceRoomId || '', currentRoomName: session?.room?.name || '', lastOnline: Date.now() },
-          [`leaderboard/${me}`]: { authUid: me, name, rankPoints: userState.rankPoints, level: userState.level, topMass: Math.floor(userState.topMass || 0), updatedAt: Date.now() }
+          [`users/${me}/authUid`]: me,
+          [`users/${me}/publicUid`]: userState.publicUid,
+          [`users/${me}/name`]: name,
+          [`users/${me}/coins`]: Number(userState.coins || 0),
+          [`users/${me}/xp`]: Number(userState.xp || 0),
+          [`users/${me}/level`]: Number(userState.level || 1),
+          [`users/${me}/topLevel`]: Number(userState.topLevel || 1),
+          [`users/${me}/matches`]: Number(userState.matches || 0),
+          [`users/${me}/topMass`]: Math.floor(Number(userState.topMass || 0)),
+          [`users/${me}/rankPoints`]: Number(userState.rankPoints || 0),
+          [`users/${me}/selectedSkinId`]: userState.selectedSkinId || 'free_1',
+          [`users/${me}/ownedSkins`]: userState.ownedSkins,
+          [`publicDirectory/players/${me}`]: {
+            authUid: me, publicUid: userState.publicUid, name, level: userState.level,
+            rankTier: getRankInfo(userState.rankPoints).tier,
+            currentRoomId: fbPresenceRoomId || '', currentRoomName: session?.room?.name || '',
+            lastOnline: Date.now(), online: true
+          },
+          [`leaderboard/${me}`]: {
+            authUid: me, name, rankPoints: userState.rankPoints, level: userState.level,
+            topMass: Math.floor(userState.topMass || 0), updatedAt: Date.now()
+          }
         });
         return true;
       } catch (err) { showToast(err?.message || 'Gagal simpan ke Firebase.', 'warn'); return false; }
@@ -569,7 +700,10 @@
     function stopAccountListeners() { fbUnsubs.forEach(fn => { try { fn(); } catch (_) {} }); fbUnsubs = []; }
     function attachAccountListeners() {
       stopAccountListeners(); if (!isFbAuthed()) return;
-      const fb = getFb(), { ref, onValue, query, orderByChild, limitToLast, update } = fb.fns, me = userState.authUid;
+      const fb = getFb(), { ref, onValue, query, orderByChild, limitToLast, onDisconnect, update } = fb.fns, me = userState.authUid;
+      onDisconnect(ref(fb.db, `publicDirectory/players/${me}/online`)).set(false);
+      onDisconnect(ref(fb.db, `publicDirectory/players/${me}/lastOnline`)).set(Date.now());
+
       fbUnsubs.push(onValue(ref(fb.db, 'rooms'), (snap) => {
         customRooms = Object.values(snap.val() || {}).filter(r => r && r.id);
         renderRoomsLists();
@@ -577,6 +711,10 @@
       fbUnsubs.push(onValue(ref(fb.db, 'roomPresence'), (snap) => {
         fbRoomPresence = snap.val() || {};
         renderRoomsLists();
+      }));
+      fbUnsubs.push(onValue(ref(fb.db, 'publicDirectory/players'), (snap) => {
+        fbDirectoryMap = snap.val() || {};
+        renderFriendlist();
       }));
       ['rankPoints', 'level', 'topMass'].forEach(key => {
         fbUnsubs.push(onValue(query(ref(fb.db, 'leaderboard'), orderByChild(key), limitToLast(30)), (snap) => {
@@ -603,29 +741,29 @@
 
     async function handleLogin(provider) {
       const fb = getFb();
-      if (!fb || !fb.auth) { showToast('Firebase belum siap. Coba 1 detik lagi.', 'warn'); return; }
+      if (!fb || !fb.auth) { showToast('Firebase belum siap.', 'warn'); return; }
       const nick = (document.getElementById('login-nickname').value || '').trim();
       try {
         if (provider === 'Guest') {
-          if (nick.length < 2) { showToast('Masukkan nama Guest minimal 2 karakter.', 'warn'); return; }
+          if (nick.length < 2) { showToast('Masukkan nama minimal 2 karakter.', 'warn'); return; }
           pendingGuestName = nick.slice(0, 16);
           await fb.signInGuest();
         } else if (provider === 'Google') {
           await fb.signInGoogle();
-        } else {
-          showToast(`Login ${provider} belum aktif. Pakai Guest atau Google.`, 'warn');
         }
-      } catch (err) { showToast(err?.message || 'Gagal login Firebase.', 'warn'); }
+      } catch (err) { showToast(err?.message || 'Gagal login.', 'warn'); }
     }
 
     window.onFirebaseAuthChanged = async function (account) {
-      if (!account) { stopAccountListeners(); leaveMatchPresence(); userState.isLoggedIn = false; userState.authUid = ''; if (!gameActive) switchView('view-login'); return; }
+      if (!account) { stopAccountListeners(); await leaveMatchPresence(); userState.isLoggedIn = false; userState.authUid = ''; if (!gameActive) switchView('view-login'); return; }
       const fb = getFb();
       let remote = {};
       try { const snap = await fb.fns.get(fb.fns.ref(fb.db, `users/${account.uid}`)); if (snap.exists()) remote = snap.val(); } catch (_) {}
+      const pubUid = (remote.publicUid && /^\d{8}$/.test(String(remote.publicUid))) ? String(remote.publicUid) : genDigits(8);
       userState = {
         isLoggedIn: true, provider: account.isAnonymous ? 'Guest' : 'Google', authUid: account.uid,
-        name: pendingGuestName || remote.name || account.displayName || `Player_${account.uid.slice(0, 5)}`,
+        publicUid: pubUid,
+        name: pendingGuestName || remote.name || account.displayName || `Player_${pubUid.slice(0, 4)}`,
         coins: Number(remote.coins ?? 300), xp: Number(remote.xp ?? 0), level: Number(remote.level ?? 1),
         topLevel: Number(remote.topLevel ?? 1), matches: Number(remote.matches ?? 0), topMass: Number(remote.topMass ?? 0),
         rankPoints: Number(remote.rankPoints ?? 0), selectedSkinId: remote.selectedSkinId || 'free_1',
@@ -640,7 +778,11 @@
       showToast(`Masuk sebagai ${userState.name}`, 'success');
     };
 
-    async function logoutAccount() { leaveMatchPresence(); stopAccountListeners(); await getFb()?.signOut().catch(() => {}); switchView('view-login'); }
+    async function logoutAccount() {
+      const fb = getFb();
+      if (fb && userState.authUid) await fb.fns.update(fb.fns.ref(fb.db, `publicDirectory/players/${userState.authUid}`), { online: false, lastOnline: Date.now() }).catch(() => {});
+      await leaveMatchPresence(); stopAccountListeners(); await fb?.signOut().catch(() => {}); switchView('view-login');
+    }
     function openEditNameModal() { document.getElementById('edit-name-input').value = userState.name; openModal('modal-edit-name'); }
     async function saveEditedName() {
       const val = (document.getElementById('edit-name-input').value || '').trim();
@@ -649,12 +791,13 @@
     }
 
     function refreshLobbyUI() {
+      const rk = getRankInfo(userState.rankPoints);
       document.getElementById('lobby-auth-badge').textContent = userState.provider;
       document.getElementById('lobby-coins').textContent = Number(userState.coins || 0).toLocaleString('id-ID');
       document.getElementById('profile-name').textContent = userState.name;
-      document.getElementById('profile-uid').textContent = userState.authUid ? userState.authUid.slice(0, 10) + '...' : '-';
+      document.getElementById('profile-uid').textContent = userState.publicUid || '-';
       document.getElementById('profile-level').textContent = userState.level;
-      document.getElementById('hdr-rank-tier').textContent = getRankInfo(userState.rankPoints).tier;
+      document.getElementById('hdr-rank-tier').textContent = rk.tier;
       document.getElementById('stat-matches').textContent = userState.matches;
       document.getElementById('stat-top-mass').textContent = Math.floor(userState.topMass).toLocaleString('id-ID');
       document.getElementById('stat-rank-pts').textContent = userState.rankPoints;
@@ -663,103 +806,180 @@
       document.getElementById('profile-xp-bar').style.width = `${Math.max(4, pct)}%`;
 
       const pCanvas = document.getElementById('profile-skin-canvas'), pctx = pCanvas.getContext('2d');
-      pctx.clearRect(0, 0, 152, 152);
-      const rk = getRankInfo(userState.rankPoints);
-      if (rk.aura) {
-        pctx.beginPath(); pctx.arc(76, 76, 66, 0, Math.PI * 2);
-        pctx.strokeStyle = rk.aura; pctx.lineWidth = 8; pctx.stroke();
-      }
-      drawPatternedSkin(pctx, 76, 76, 54, getSkinById(userState.selectedSkinId), performance.now() / 1000);
+      pctx.clearRect(0, 0, 160, 160);
+      drawFireAura(pctx, 80, 80, 50, rk.fire, performance.now() / 1000, rk.index);
+      drawPatternedSkin(pctx, 80, 80, 50, getSkinById(userState.selectedSkinId), performance.now() / 1000);
       renderLeaderboard(); renderRoomsLists(); renderFriendlist();
     }
 
     function switchLeaderboardTab(tab) {
       currentLbTab = tab;
       ['rank', 'level', 'mass'].forEach(t => {
-        document.getElementById(`lb-tab-${t}`).className = t === tab ? 'btn-press py-2 rounded-xl text-xs font-bold bg-cream-card shadow-sm' : 'btn-press py-2 rounded-xl text-xs font-semibold text-cream-muted';
+        document.getElementById(`lb-tab-${t}`).className = t === tab ? 'btn-anim py-2 rounded-xl text-xs font-bold bg-cream-card shadow-sm' : 'btn-anim py-2 rounded-xl text-xs font-semibold text-cream-muted';
       });
       renderLeaderboard();
     }
     function renderLeaderboard() {
       const box = document.getElementById('leaderboard-list');
       const list = [...fbRemoteLeaderboard].sort((a, b) => currentLbTab === 'level' ? (b.level || 0) - (a.level || 0) : currentLbTab === 'mass' ? (b.topMass || 0) - (a.topMass || 0) : (b.rankPoints || 0) - (a.rankPoints || 0));
-      box.innerHTML = list.length ? list.slice(0, 10).map((item, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs"><span class="font-bold truncate">${i + 1}. ${esc(item.name)}</span><span class="font-bold no-wrap-badge">${currentLbTab === 'level' ? `Lv.${item.level || 1}` : currentLbTab === 'mass' ? (item.topMass || 0) : `${item.rankPoints || 0} RXP`}</span></div>`).join('') : '<div class="text-xs text-cream-muted text-center py-4">Menunggu data Firebase...</div>';
+      box.innerHTML = list.length ? list.slice(0, 10).map((item, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs"><span class="font-bold truncate">${i + 1}. ${esc(item.name)}</span><span class="font-bold no-wrap">${currentLbTab === 'level' ? `Lv.${item.level || 1}` : currentLbTab === 'mass' ? (item.topMass || 0) : `${item.rankPoints || 0} RXP`}</span></div>`).join('') : '<div class="text-xs text-cream-muted text-center py-4">Belum ada data.</div>';
     }
 
-    // ===================== ROOMS (3 PERMANENT PUBLIC + AUTO-CLEAN PRIVATE) =====================
+    // ===================== ROOMS =====================
+    async function createPublicRoom() {
+      if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
+      const name = (document.getElementById('custom-public-name').value || `Publik_${userState.name}`).slice(0, 22);
+      const id = genDigits(6);
+      const room = { id, name, type: 'public', maxPlayers: MAX_ROOM_PLAYERS, hostUid: userState.authUid, createdAt: Date.now() };
+      await getFb().fns.set(getFb().fns.ref(getFb().db, `rooms/${id}`), room);
+      closeModal('modal-rooms'); startMatch(room);
+    }
     async function createPrivateRoom() {
       if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
-      const fb = getFb();
+      const pass = (document.getElementById('custom-private-pass').value || '').trim();
+      if (!pass) { showToast('Password wajib diisi.', 'warn'); return; }
       const name = (document.getElementById('custom-private-name').value || `Private_${userState.name}`).slice(0, 22);
-      const id = `prv_${Math.random().toString(36).slice(2, 8)}`;
-      const room = { id, name, type: 'private', hostUid: userState.authUid, createdAt: Date.now() };
-      await fb.fns.set(fb.fns.ref(fb.db, `rooms/${id}`), room);
-      closeModal('modal-rooms');
-      startMatch(room);
+      const id = genDigits(6);
+      const room = { id, name, type: 'private', password: pass, maxPlayers: MAX_ROOM_PLAYERS, hostUid: userState.authUid, createdAt: Date.now() };
+      await getFb().fns.set(getFb().fns.ref(getFb().db, `rooms/${id}`), room);
+      document.getElementById('custom-private-pass').value = '';
+      closeModal('modal-rooms'); startMatch(room);
+    }
+    function attemptJoinRoom(room) {
+      if (!room) return;
+      if (room.type === 'ranked' && room.inProgress) { showToast('Match Ranked sedang berlangsung.', 'warn'); return; }
+      if (room.type === 'private' && room.password && room.hostUid !== userState.authUid) {
+        pendingPwRoom = room;
+        document.getElementById('pw-room-label').textContent = `${room.name} #${room.id}`;
+        document.getElementById('pw-room-input').value = '';
+        openModal('modal-room-password'); return;
+      }
+      closeModal('modal-rooms'); startMatch(room);
+    }
+    function submitRoomPassword() {
+      if (!pendingPwRoom) return;
+      if ((document.getElementById('pw-room-input').value || '').trim() !== String(pendingPwRoom.password)) { showToast('Password salah!', 'warn'); return; }
+      const r = pendingPwRoom; pendingPwRoom = null;
+      closeModal('modal-room-password'); closeModal('modal-rooms'); startMatch(r);
     }
     async function joinRoomById() {
       if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
       const id = (document.getElementById('join-room-id-input').value || '').trim();
-      if (!id) return;
+      if (!/^\d{6}$/.test(id)) { showToast('ID Room harus 6 digit.', 'warn'); return; }
       const perm = PERMANENT_PUBLIC_ROOMS.find(r => r.id === id);
-      if (perm) { closeModal('modal-rooms'); startMatch(perm); return; }
-      const fb = getFb(), snap = await fb.fns.get(fb.fns.ref(fb.db, `rooms/${id}`));
-      if (!snap.exists()) { showToast('Room tidak ditemukan / sudah ditutup.', 'warn'); return; }
-      closeModal('modal-rooms'); startMatch(snap.val());
-    }
-    function getActivePrivateRooms() {
-      return customRooms.filter(r => r.type === 'private' && Object.keys(fbRoomPresence[r.id] || {}).length > 0);
+      if (perm) { attemptJoinRoom(perm); return; }
+      const snap = await getFb().fns.get(getFb().fns.ref(getFb().db, `rooms/${id}`));
+      if (!snap.exists()) { showToast('Room tidak ditemukan.', 'warn'); return; }
+      attemptJoinRoom(snap.val());
     }
     function renderRoomsLists() {
       const pubHtml = PERMANENT_PUBLIC_ROOMS.map(r => {
         const cnt = Object.keys(fbRoomPresence[r.id] || {}).length;
         return `<div class="bg-cream-bg border border-cream-border rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-bold text-xs truncate">${esc(r.name)}</div>
-            <div class="text-[10px] text-cream-muted font-mono">ID: ${esc(r.id)} • ${cnt} online</div>
-          </div>
-          <button type="button" data-rid="${esc(r.id)}" class="join-room-btn btn-press px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-[11px] font-bold">Masuk</button>
+          <div class="min-w-0"><div class="font-bold text-xs truncate">${esc(r.name)}</div><div class="text-[10px] text-cream-muted font-mono">#${esc(r.id)} • ${cnt}/${MAX_ROOM_PLAYERS}</div></div>
+          <button type="button" data-rid="${esc(r.id)}" class="join-room-btn btn-anim px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-[11px] font-bold">Masuk</button>
         </div>`;
       }).join('');
-
-      const prvRooms = getActivePrivateRooms();
-      const prvHtml = prvRooms.length ? prvRooms.map(r => {
+      const activeCustom = customRooms.filter(r => Object.keys(fbRoomPresence[r.id] || {}).length > 0 || r.type === 'ranked');
+      const customHtml = activeCustom.length ? activeCustom.map(r => {
         const cnt = Object.keys(fbRoomPresence[r.id] || {}).length;
-        return `<div class="bg-cream-lavender/10 border border-cream-lavender/35 rounded-2xl p-3 flex items-center justify-between gap-2">
-          <div class="min-w-0">
-            <div class="font-bold text-xs truncate">${esc(r.name)}</div>
-            <div class="text-[10px] text-cream-muted font-mono">ID: ${esc(r.id)} • ${cnt} online</div>
-          </div>
-          <button type="button" data-rid="${esc(r.id)}" class="join-room-btn btn-press px-3 py-1.5 rounded-xl bg-cream-lavender text-white text-[11px] font-bold">Masuk</button>
+        const locked = r.type === 'ranked' && r.inProgress;
+        return `<div class="bg-cream-soft/60 border border-cream-border rounded-2xl p-3 flex items-center justify-between gap-2">
+          <div class="min-w-0"><div class="font-bold text-xs truncate">${esc(r.name)}</div><div class="text-[10px] text-cream-muted font-mono">#${esc(r.id)} • ${cnt}/${r.maxPlayers || MAX_ROOM_PLAYERS}</div></div>
+          ${locked ? `<span class="text-[10px] font-bold text-cream-muted">Terkunci</span>` : `<button type="button" data-rid="${esc(r.id)}" class="join-room-btn btn-anim px-3 py-1.5 rounded-xl bg-cream-lavender text-white text-[11px] font-bold">Masuk</button>`}
         </div>`;
-      }).join('') : '<div class="text-xs text-cream-muted col-span-full">Tidak ada room private aktif.</div>';
-
+      }).join('') : '';
       document.getElementById('lobby-quick-rooms').innerHTML = pubHtml;
       document.getElementById('public-rooms-list').innerHTML = pubHtml;
-      document.getElementById('private-rooms-list').innerHTML = prvHtml;
-
+      document.getElementById('custom-rooms-list').innerHTML = customHtml;
       document.querySelectorAll('.join-room-btn').forEach(btn => {
         btn.onclick = () => {
           const rid = btn.dataset.rid;
           const r = PERMANENT_PUBLIC_ROOMS.find(x => x.id === rid) || customRooms.find(x => x.id === rid);
-          if (r) { closeModal('modal-rooms'); startMatch(r); }
+          if (r) attemptJoinRoom(r);
         };
       });
     }
 
-    // ===================== SKINS =====================
+    // ===================== RANKED WAIT =====================
+    async function startRankedQueue() {
+      if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
+      const fb = getFb();
+      let targetRoom = customRooms.find(r => r.type === 'ranked' && !r.inProgress);
+      if (!targetRoom) {
+        const id = genDigits(6);
+        targetRoom = { id, name: 'Ranked BR', type: 'ranked', maxPlayers: RANKED_TARGET, inProgress: false, hostUid: userState.authUid, createdAt: Date.now() };
+        await fb.fns.set(fb.fns.ref(fb.db, `rooms/${id}`), targetRoom);
+      }
+      rankedWait = { active: true, roomId: targetRoom.id, timer: 6, intervalId: null, unsub: null, playersCount: 1 };
+      document.getElementById('rk-wait-id').textContent = targetRoom.id;
+      openModal('modal-ranked-wait');
+      const qRef = fb.fns.ref(fb.db, `roomPresence/${targetRoom.id}/${userState.authUid}`);
+      await fb.fns.set(qRef, { name: userState.name, t: Date.now() });
+      fb.fns.onDisconnect(qRef).remove();
+      let prevCount = 0;
+      rankedWait.unsub = fb.fns.onValue(fb.fns.ref(fb.db, `roomPresence/${targetRoom.id}`), (snap) => {
+        const cnt = Object.keys(snap.val() || {}).length;
+        rankedWait.playersCount = Math.max(1, cnt);
+        if (cnt > prevCount && prevCount > 0) { rankedWait.timer = 6; showToast('Timer direset 6s.', 'info'); }
+        prevCount = cnt; updateRankedWaitUI();
+        if (cnt >= RANKED_TARGET && rankedWait.active) launchRankedFromWait(targetRoom);
+      });
+      rankedWait.intervalId = setInterval(() => {
+        if (!rankedWait.active) return;
+        rankedWait.timer -= 1; updateRankedWaitUI();
+        if (rankedWait.timer <= 0) launchRankedFromWait(targetRoom);
+      }, 1000);
+    }
+    function updateRankedWaitUI() {
+      document.getElementById('rk-wait-count').textContent = `${rankedWait.playersCount}/${RANKED_TARGET}`;
+      document.getElementById('rk-wait-timer').textContent = `${Math.max(0, rankedWait.timer)}s`;
+      document.getElementById('rk-wait-bar').style.width = `${Math.min(100, Math.round((rankedWait.playersCount / RANKED_TARGET) * 100))}%`;
+    }
+    async function cancelRankedWait() {
+      rankedWait.active = false; clearInterval(rankedWait.intervalId);
+      if (rankedWait.unsub) { try { rankedWait.unsub(); } catch (_) {} }
+      const fb = getFb();
+      if (fb && rankedWait.roomId && userState.authUid) {
+        await fb.fns.remove(fb.fns.ref(fb.db, `roomPresence/${rankedWait.roomId}/${userState.authUid}`)).catch(() => {});
+        const snap = await fb.fns.get(fb.fns.ref(fb.db, `roomPresence/${rankedWait.roomId}`)).catch(() => null);
+        if (!snap || !snap.exists() || Object.keys(snap.val() || {}).length === 0) await fb.fns.remove(fb.fns.ref(fb.db, `rooms/${rankedWait.roomId}`)).catch(() => {});
+      }
+      closeModal('modal-ranked-wait');
+    }
+    async function launchRankedFromWait(room) {
+      rankedWait.active = false; clearInterval(rankedWait.intervalId);
+      if (rankedWait.unsub) { try { rankedWait.unsub(); } catch (_) {} }
+      closeModal('modal-ranked-wait');
+      room.inProgress = true;
+      await getFb().fns.update(getFb().fns.ref(getFb().db, `rooms/${room.id}`), { inProgress: true }).catch(() => {});
+      startMatch(room, Math.max(0, RANKED_TARGET - rankedWait.playersCount));
+    }
+
+    // ===================== SKINS & ZIP LOADER =====================
+    document.getElementById('zip-skin-input').addEventListener('change', (e) => {
+      for (const f of e.target.files) {
+        if (!ZIP_SKIN_FILES.includes(f.name)) continue;
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => { zipSkinImages[f.name] = img; renderSkinsGrid(); refreshLobbyUI(); };
+        img.src = url;
+      }
+      showToast('Aset PNG dimuat ke slot skin.', 'success');
+    });
+
     function renderSkinsGrid() {
       const grid = document.getElementById('skins-grid');
       grid.innerHTML = SKINS_CATALOG.map(s => {
         const owned = userState.ownedSkins.includes(s.id) || userState.level >= s.unlockLevel;
         const eq = userState.selectedSkinId === s.id;
         return `<div class="bg-cream-card border ${eq ? 'border-2 border-cream-coral' : 'border-cream-border'} rounded-2xl p-3 flex flex-col items-center gap-2">
-          <canvas class="skin-preview-cv w-14 h-14" width="112" height="112" data-skin="${s.id}"></canvas>
+          <canvas class="skin-preview-cv w-14 h-14" width="128" height="128" data-skin="${s.id}"></canvas>
           <div class="text-xs font-bold truncate w-full text-center">${esc(s.name)}</div>
-          <button type="button" data-skin="${s.id}" class="skin-act btn-press w-full py-1.5 rounded-xl text-[11px] font-bold ${eq ? 'bg-cream-coral/20' : owned ? 'bg-cream-charcoal text-white' : 'bg-cream-gold'}">${eq ? 'Dipakai' : owned ? 'Pakai' : s.category === 'premium' ? `Beli ${s.price}` : `Lv.${s.unlockLevel}`}</button>
+          <button type="button" data-skin="${s.id}" class="skin-act btn-anim w-full py-1.5 rounded-xl text-[11px] font-bold ${eq ? 'bg-cream-coral/20' : owned ? 'bg-cream-charcoal text-white' : 'bg-cream-gold'}">${eq ? 'Dipakai' : owned ? 'Pakai' : s.category === 'premium' ? `Beli ${s.price}` : `Lv.${s.unlockLevel}`}</button>
         </div>`;
       }).join('');
-      grid.querySelectorAll('.skin-preview-cv').forEach(cv => drawPatternedSkin(cv.getContext('2d'), 56, 56, 46, getSkinById(cv.dataset.skin), 0.5));
+      grid.querySelectorAll('.skin-preview-cv').forEach(cv => drawPatternedSkin(cv.getContext('2d'), 64, 64, 54, getSkinById(cv.dataset.skin), 0.5));
       grid.querySelectorAll('.skin-act').forEach(btn => {
         btn.onclick = async () => {
           const s = getSkinById(btn.dataset.skin);
@@ -775,14 +995,16 @@
       });
     }
 
-    // ===================== FRIENDLIST & INVITES =====================
+    // ===================== FRIENDLIST =====================
     async function handleAddFriend() {
       if (!isFbAuthed()) return;
       const q = (document.getElementById('add-friend-input').value || '').trim(); if (!q) return;
       const fb = getFb();
       let target = null;
-      const directSnap = await fb.fns.get(fb.fns.ref(fb.db, `publicDirectory/players/${q}`));
-      if (directSnap.exists() && q !== userState.authUid) target = directSnap.val();
+      if (/^\d{8}$/.test(q)) {
+        const snap = await fb.fns.get(fb.fns.query(fb.fns.ref(fb.db, 'publicDirectory/players'), fb.fns.orderByChild('publicUid'), fb.fns.equalTo(q)));
+        target = Object.values(snap.val() || {}).find(p => p.authUid !== userState.authUid);
+      }
       if (!target) {
         const snap = await fb.fns.get(fb.fns.query(fb.fns.ref(fb.db, 'publicDirectory/players'), fb.fns.orderByChild('name'), fb.fns.equalTo(q)));
         target = Object.values(snap.val() || {}).find(p => p.authUid !== userState.authUid);
@@ -803,72 +1025,99 @@
       });
     }
     async function rejectFriend(senderUid) { await getFb().fns.remove(getFb().fns.ref(getFb().db, `users/${userState.authUid}/friendRequests/${senderUid}`)); }
+    function askDeleteFriend(friendUid, friendName) {
+      pendingDelFriend = { uid: friendUid, name: friendName };
+      document.getElementById('del-friend-name').textContent = friendName;
+      openModal('modal-delete-friend');
+    }
+    async function confirmDeleteFriend() {
+      if (!pendingDelFriend || !isFbAuthed()) return;
+      const fb = getFb(), me = userState.authUid, other = pendingDelFriend.uid;
+      await fb.fns.update(fb.fns.ref(fb.db), { [`users/${me}/friendList/${other}`]: null, [`users/${other}/friendList/${me}`]: null });
+      pendingDelFriend = null; closeModal('modal-delete-friend'); showToast('Teman dihapus.', 'info');
+    }
     async function acceptInvite(key, roomId, roomName, roomType) {
       const fb = getFb();
       await fb.fns.remove(fb.fns.ref(fb.db, `users/${userState.authUid}/invites/${key}`)).catch(() => {});
       closeModal('modal-invite-friends');
-      startMatch({ id: roomId, name: roomName || roomId, type: roomType || 'private' });
+      const perm = PERMANENT_PUBLIC_ROOMS.find(r => r.id === roomId);
+      if (perm) { startMatch(perm); return; }
+      const snap = await fb.fns.get(fb.fns.ref(fb.db, `rooms/${roomId}`));
+      if (snap.exists()) startMatch(snap.val()); else showToast('Room sudah berakhir.', 'warn');
     }
     async function rejectInvite(key) { await getFb().fns.remove(getFb().fns.ref(getFb().db, `users/${userState.authUid}/invites/${key}`)).catch(() => {}); }
     async function joinFriendRoom(friendUid) {
       const fb = getFb(), snap = await fb.fns.get(fb.fns.ref(fb.db, `publicDirectory/players/${friendUid}`));
       const p = snap.val();
-      if (!p || !p.currentRoomId) { showToast('Teman sedang tidak di dalam room.', 'warn'); return; }
+      if (!p || !p.currentRoomId) { showToast('Teman tidak di dalam room.', 'warn'); return; }
       const perm = PERMANENT_PUBLIC_ROOMS.find(r => r.id === p.currentRoomId);
       if (perm) { startMatch(perm); return; }
-      startMatch({ id: p.currentRoomId, name: p.currentRoomName || 'Room Teman', type: p.currentRoomId.startsWith('prv_') ? 'private' : 'public' });
+      const rSnap = await fb.fns.get(fb.fns.ref(fb.db, `rooms/${p.currentRoomId}`));
+      if (rSnap.exists()) attemptJoinRoom(rSnap.val()); else showToast('Room teman sudah tutup.', 'warn');
     }
     async function inviteFriendToCurrentRoom(friendUid, friendName) {
       if (!isFbAuthed() || !session?.room) return;
-      const fb = getFb();
-      await fb.fns.push(fb.fns.ref(fb.db, `users/${friendUid}/invites`), {
+      await getFb().fns.push(getFb().fns.ref(getFb().db, `users/${friendUid}/invites`), {
         fromAuth: userState.authUid, fromName: userState.name,
         roomId: session.room.id, roomName: session.room.name, roomType: session.room.type, createdAt: Date.now()
       });
-      showToast(`Undangan terkirim ke ${friendName}!`, 'success');
+      showToast(`Undangan terkirim ke ${friendName}.`, 'success');
     }
     function openInviteFriendsModal() {
       const box = document.getElementById('invite-friends-list');
-      box.innerHTML = userState.friends.length ? userState.friends.map(f => `
-        <div class="flex items-center justify-between bg-cream-bg border border-cream-border p-2.5 rounded-2xl text-xs">
-          <div class="min-w-0"><div class="font-bold truncate">${esc(f.name)}</div><div class="text-[10px] text-cream-muted">Lv.${f.level}</div></div>
-          <button type="button" onclick="inviteFriendToCurrentRoom('${esc(f.authUid)}','${esc(f.name)}')" class="btn-press px-3 py-1.5 rounded-xl bg-cream-lavender text-white font-bold text-[11px]">Undang</button>
-        </div>`).join('') : '<div class="text-xs text-cream-muted text-center py-4">Belum ada teman di friendlist.</div>';
+      box.innerHTML = userState.friends.length ? userState.friends.map(f => {
+        const isOnline = Boolean(fbDirectoryMap[f.authUid]?.online);
+        return `<div class="flex items-center justify-between bg-cream-bg border border-cream-border p-2.5 rounded-2xl text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isOnline ? 'bg-green-500' : 'bg-red-500'}"></span>
+            <div class="min-w-0"><div class="font-bold truncate">${esc(f.name)}</div><div class="text-[10px] text-cream-muted">Lv.${f.level}</div></div>
+          </div>
+          <button type="button" onclick="inviteFriendToCurrentRoom('${esc(f.authUid)}','${esc(f.name)}')" class="btn-anim px-3 py-1.5 rounded-xl bg-cream-lavender text-white font-bold text-[11px]">Undang</button>
+        </div>`;
+      }).join('') : '<div class="text-xs text-cream-muted text-center py-4">Belum ada teman.</div>';
       openModal('modal-invite-friends');
     }
     function renderFriendlist() {
-      const reqTotal = userState.friendRequests.length + userState.invites.length;
-      document.getElementById('friend-requests-count').textContent = reqTotal;
+      document.getElementById('friend-requests-count').textContent = userState.friendRequests.length + userState.invites.length;
       document.getElementById('friendlist-count-badge').textContent = userState.friends.length;
-
-      const reqHtml = userState.friendRequests.map(r => `<div class="flex items-center justify-between gap-1 bg-cream-card p-2 rounded-xl border border-cream-border text-[11px]"><span class="truncate font-bold">👥 ${esc(r.name)}</span><div class="flex gap-1"><button type="button" onclick="acceptFriend('${esc(r.authUid)}','${esc(r.name)}',${Number(r.level || 1)})" class="btn-press px-2 py-0.5 rounded bg-cream-sage text-white font-bold">Ya</button><button type="button" onclick="rejectFriend('${esc(r.authUid)}')" class="btn-press px-2 py-0.5 rounded bg-cream-soft font-bold">X</button></div></div>`).join('');
-      const invHtml = userState.invites.map(inv => `<div class="flex items-center justify-between gap-1 bg-cream-lavender/15 p-2 rounded-xl border border-cream-lavender/35 text-[11px]"><span class="truncate font-bold">✉ ${esc(inv.fromName)}: ${esc(inv.roomName || inv.roomId)}</span><div class="flex gap-1"><button type="button" onclick="acceptInvite('${esc(inv.key)}','${esc(inv.roomId)}','${esc(inv.roomName || '')}','${esc(inv.roomType || 'private')}')" class="btn-press px-2 py-0.5 rounded bg-cream-lavender text-white font-bold">Gabung</button><button type="button" onclick="rejectInvite('${esc(inv.key)}')" class="btn-press px-2 py-0.5 rounded bg-cream-soft font-bold">X</button></div></div>`).join('');
+      const reqHtml = userState.friendRequests.map(r => `<div class="flex items-center justify-between gap-1 bg-cream-card p-2 rounded-xl border border-cream-border text-[11px]"><span class="truncate font-bold">${esc(r.name)}</span><div class="flex gap-1"><button type="button" onclick="acceptFriend('${esc(r.authUid)}','${esc(r.name)}',${Number(r.level || 1)})" class="btn-anim px-2 py-0.5 rounded bg-cream-sage text-white font-bold">Ya</button><button type="button" onclick="rejectFriend('${esc(r.authUid)}')" class="btn-anim px-2 py-0.5 rounded bg-cream-soft font-bold">X</button></div></div>`).join('');
+      const invHtml = userState.invites.map(inv => `<div class="flex items-center justify-between gap-1 bg-cream-lavender/15 p-2 rounded-xl border border-cream-lavender/35 text-[11px]"><span class="truncate font-bold">${esc(inv.fromName)}: ${esc(inv.roomName || inv.roomId)}</span><div class="flex gap-1"><button type="button" onclick="acceptInvite('${esc(inv.key)}','${esc(inv.roomId)}','${esc(inv.roomName || '')}','${esc(inv.roomType || 'private')}')" class="btn-anim px-2 py-0.5 rounded bg-cream-lavender text-white font-bold">Gabung</button><button type="button" onclick="rejectInvite('${esc(inv.key)}')" class="btn-anim px-2 py-0.5 rounded bg-cream-soft font-bold">X</button></div></div>`).join('');
       document.getElementById('friend-requests-list').innerHTML = (invHtml + reqHtml) || '<div class="text-[11px] text-cream-muted">Kosong</div>';
-
-      document.getElementById('friends-active-list').innerHTML = userState.friends.map(f => `
-        <div class="flex items-center justify-between gap-1.5 bg-cream-card p-2 rounded-xl border border-cream-border text-[11px]">
-          <span class="font-bold truncate">${esc(f.name)} (Lv.${f.level})</span>
-          <div class="flex gap-1 shrink-0">
-            <button type="button" onclick="joinFriendRoom('${esc(f.authUid)}')" class="btn-press px-2 py-0.5 rounded bg-cream-sage text-white font-bold text-[10px]">Gabung</button>
+      document.getElementById('friends-active-list').innerHTML = userState.friends.map(f => {
+        const isOnline = Boolean(fbDirectoryMap[f.authUid]?.online);
+        return `<div class="flex items-center justify-between gap-1.5 bg-cream-card p-2 rounded-xl border border-cream-border text-[11px]">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span class="w-2.5 h-2.5 rounded-full shrink-0 ${isOnline ? 'bg-green-500' : 'bg-red-500'}"></span>
+            <span class="font-bold truncate">${esc(f.name)}</span>
           </div>
-        </div>`).join('') || '<div class="text-[11px] text-cream-muted">Belum ada teman</div>';
+          <div class="flex gap-1 shrink-0">
+            <button type="button" onclick="joinFriendRoom('${esc(f.authUid)}')" class="btn-anim px-2 py-0.5 rounded bg-cream-sage text-white font-bold text-[10px]">Gabung</button>
+            <button type="button" onclick="askDeleteFriend('${esc(f.authUid)}','${esc(f.name)}')" aria-label="Hapus teman" class="btn-anim w-6 h-6 rounded bg-cream-rose text-white font-bold text-[11px] flex items-center justify-center">✕</button>
+          </div>
+        </div>`;
+      }).join('') || '<div class="text-[11px] text-cream-muted">Belum ada teman</div>';
     }
 
     function selectQuickMode(mode) {
       activeModeType = mode;
-      document.getElementById('selected-mode-badge').textContent = mode === 'ranked' ? 'Ranked' : 'Public • Auto Room';
-      document.getElementById('btn-mode-public').className = mode === 'public' ? 'btn-press w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm' : 'btn-press w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm';
-      document.getElementById('btn-mode-ranked').className = mode === 'ranked' ? 'btn-press w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm' : 'btn-press w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm';
+      document.getElementById('selected-mode-badge').textContent = mode === 'ranked' ? 'Ranked BR' : 'Arena Otomatis';
+      document.getElementById('btn-mode-public').className = mode === 'public' ? 'btn-anim w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm' : 'btn-anim w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm';
+      document.getElementById('btn-mode-ranked').className = mode === 'ranked' ? 'btn-anim w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm' : 'btn-anim w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm';
     }
     async function handlePlayButton() {
       if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
-      const room = activeModeType === 'ranked'
-        ? { id: 'ranked_br_global', name: 'Ranked Battle Royale', type: 'ranked' }
-        : PERMANENT_PUBLIC_ROOMS[0];
-      startMatch(room);
+      if (activeModeType === 'ranked') { startRankedQueue(); return; }
+      let target = PERMANENT_PUBLIC_ROOMS.find(r => Object.keys(fbRoomPresence[r.id] || {}).length < MAX_ROOM_PLAYERS);
+      if (!target) target = customRooms.find(r => r.type === 'public' && Object.keys(fbRoomPresence[r.id] || {}).length < MAX_ROOM_PLAYERS);
+      if (!target) {
+        const id = genDigits(6);
+        target = { id, name: `Arena ${id.slice(-2)}`, type: 'public', maxPlayers: MAX_ROOM_PLAYERS, hostUid: userState.authUid, createdAt: Date.now() };
+        await getFb().fns.set(getFb().fns.ref(getFb().db, `rooms/${id}`), target);
+      }
+      startMatch(target);
     }
 
-    // ===================== PRESENCE & PRIVATE ROOM AUTO-CLEANUP =====================
+    // ===================== PRESENCE & CLEANUP =====================
     async function leaveMatchPresence() {
       fbPresenceUnsubs.forEach(fn => { try { fn(); } catch (_) {} }); fbPresenceUnsubs = [];
       const fb = getFb();
@@ -880,11 +1129,10 @@
           fb.fns.remove(fb.fns.ref(fb.db, `roomPresence/${r}/${me}`)).catch(() => {}),
           fb.fns.update(fb.fns.ref(fb.db, `publicDirectory/players/${me}`), { currentRoomId: '', currentRoomName: '' }).catch(() => {})
         ]);
-        if (r.startsWith('prv_')) {
+        const isPerm = PERMANENT_PUBLIC_ROOMS.some(x => x.id === r);
+        if (!isPerm) {
           const snap = await fb.fns.get(fb.fns.ref(fb.db, `roomPresence/${r}`)).catch(() => null);
-          if (!snap || !snap.exists() || Object.keys(snap.val() || {}).length === 0) {
-            await fb.fns.remove(fb.fns.ref(fb.db, `rooms/${r}`)).catch(() => {});
-          }
+          if (!snap || !snap.exists() || Object.keys(snap.val() || {}).length === 0) await fb.fns.remove(fb.fns.ref(fb.db, `rooms/${r}`)).catch(() => {});
         }
       }
       fbPresenceRoomId = ''; fbRemotePlayers = {};
@@ -896,12 +1144,9 @@
       const pRef = fb.fns.ref(fb.db, `matches/${roomId}/players/${me}`);
       const lRef = fb.fns.ref(fb.db, `roomPresence/${roomId}/${me}`);
       const iRef = fb.fns.ref(fb.db, `matches/${roomId}/inbox/${me}`);
-      fb.fns.onDisconnect(pRef).remove();
-      fb.fns.onDisconnect(lRef).remove();
-      fb.fns.onDisconnect(iRef).remove();
+      fb.fns.onDisconnect(pRef).remove(); fb.fns.onDisconnect(lRef).remove(); fb.fns.onDisconnect(iRef).remove();
       fb.fns.set(lRef, { name: userState.name, t: Date.now() });
       fb.fns.update(fb.fns.ref(fb.db, `publicDirectory/players/${me}`), { currentRoomId: roomId, currentRoomName: room.name }).catch(() => {});
-
       fbPresenceUnsubs.push(fb.fns.onValue(fb.fns.ref(fb.db, `matches/${roomId}/players`), (snap) => {
         const next = {}; for (const [uid, p] of Object.entries(snap.val() || {})) if (uid !== me && Array.isArray(p?.cells)) next[uid] = p;
         fbRemotePlayers = next;
@@ -914,18 +1159,13 @@
           if (idx >= 0) {
             const cell = session.playerCells[idx]; session.playerCells.splice(idx, 1);
             fb.fns.push(fb.fns.ref(fb.db, `matches/${roomId}/inbox/${msg.from}`), { type: 'gain', from: me, victimName: userState.name, mass: cell.mass, final: session.playerCells.length === 0 });
-            if (session.playerCells.length === 0) {
-              pushEventBanner('dead', `Kamu dimakan! Respawning...`, 'bg-cream-rose text-white', 2000);
-              setTimeout(() => { if (gameActive && session && session.playerCells.length === 0) spawnPlayer(); }, 900);
-            }
+            if (session.playerCells.length === 0) handlePlayerLostAllCells();
           }
         } else if (msg.type === 'gain' && session.playerCells.length) {
           session.playerCells[0].mass += Math.min(20000, Number(msg.mass || 0));
-          spawnCoinBurst(session.playerCells[0].x, session.playerCells[0].y, 10);
-          if (msg.final) {
-            session.kills += 1;
-            pushEventBanner(`kill_${msg.from}`, `⚔ ELIMINASI! ${userState.name} menelan ${msg.victimName || 'lawan'}`, 'bg-cream-coral text-white', 3500);
-          }
+          session.activityScore += 30;
+          spawnCoinBurst(session.playerCells[0].x, session.playerCells[0].y, 12);
+          if (msg.final) { session.kills += 1; pushEventBanner(`kill_${msg.from}`, `⚔ ${userState.name} menelan ${msg.victimName || 'lawan'}`, 'bg-cream-coral text-white', 3800); }
         }
       }));
     }
@@ -938,58 +1178,83 @@
       }).catch(() => {});
     }
 
-    // ===================== GAME ENGINE (HiDPI, INERTIA, HOLES, TRAPS, PARTICLES) =====================
+    // ===================== BOT AI =====================
+    function createBot(id) {
+      const types = ['pasif', 'normal', 'agresif'];
+      const aiType = types[Math.floor(Math.random() * types.length)];
+      const sk = SKINS_CATALOG[Math.floor(Math.random() * SKINS_CATALOG.length)];
+      return {
+        id: `bot_${id}_${Math.random().toString(36).slice(2,5)}`,
+        name: BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)],
+        skinId: sk.id, rankPoints: Math.floor(Math.random() * 25000), aiType,
+        x: 700 + Math.random() * (WORLD_SIZE - 1400), y: 700 + Math.random() * (WORLD_SIZE - 1400),
+        vx: 0, vy: 0, mass: 34 + Math.random() * 140, splitCd: 0
+      };
+    }
+
+    // ===================== GAME ENGINE =====================
     const gameCanvas = document.getElementById('game-canvas'), gctx = gameCanvas.getContext('2d');
     const miniCanvas = document.getElementById('minimap-canvas'), mctx = miniCanvas.getContext('2d');
-
-    const inputState = {
-      joyActive: false, joyTouchId: null, joyDx: 0, joyDy: 0,
-      mouseActive: false, mouseX: 0, mouseY: 0,
-      keys: {}, ejectHold: false, ejectTimer: 0
-    };
+    const inputState = { joyActive: false, joyTouchId: null, joyDx: 0, joyDy: 0, mouseActive: false, mouseX: 0, mouseY: 0, keys: {}, ejectHold: false, ejectTimer: 0 };
 
     function spawnPlayer() {
-      const sx = 500 + Math.random() * (WORLD_SIZE - 1000), sy = 500 + Math.random() * (WORLD_SIZE - 1000);
-      session.playerCells = [{ id: `p_${Math.random().toString(36).slice(2,7)}`, x: sx, y: sy, vx: 0, vy: 0, mass: 38, mergeAt: 0, scaleAnim: 0.4 }];
+      const sx = 900 + Math.random() * (WORLD_SIZE - 1800), sy = 900 + Math.random() * (WORLD_SIZE - 1800);
+      session.playerCells = [{ id: `p_${Math.random().toString(36).slice(2,7)}`, x: sx, y: sy, vx: 0, vy: 0, mass: 38, mergeAt: 0, scaleAnim: 0.45 }];
       session.camera.x = sx; session.camera.y = sy;
     }
+    function handlePlayerLostAllCells() {
+      if (!session || !gameActive) return;
+      session.lives -= 1; updateLivesHUD();
+      if (session.lives <= 0) { pushEventBanner('gameover', 'Nyawa habis! Kembali ke Lobby...', 'bg-cream-rose text-white', 2000); setTimeout(() => exitCurrentMatch(), 900); }
+      else { pushEventBanner('respawn', `Sisa nyawa: ${session.lives}`, 'bg-cream-rose text-white', 2200); setTimeout(() => { if (gameActive && session && session.playerCells.length === 0) spawnPlayer(); }, 850); }
+    }
+    function updateLivesHUD() { document.getElementById('hud-lives').textContent = '❤️'.repeat(Math.max(0, session?.lives || 0)) || '0'; }
     function spawnCoinBurst(x, y, count = 8) {
       if (!session) return;
       for (let i = 0; i < count; i++) {
         const a = Math.random() * Math.PI * 2, sp = 70 + Math.random() * 140;
-        session.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.65 + Math.random() * 0.45, maxLife: 1.0, r: 4 + Math.random() * 4, color: i % 2 === 0 ? '#F2CC8F' : '#E8996B', kind: 'coin' });
+        session.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0.65 + Math.random() * 0.4, maxLife: 1.0, r: 4 + Math.random() * 3.5, color: i % 2 === 0 ? '#F2CC8F' : '#E8996B', kind: 'coin' });
       }
     }
     function spawnRingBurst(x, y, color) {
       if (!session) return;
-      session.particles.push({ x, y, vx: 0, vy: 0, life: 0.55, maxLife: 0.55, r: 16, color, kind: 'ring' });
+      session.particles.push({ x, y, vx: 0, vy: 0, life: 0.55, maxLife: 0.55, r: 18, color, kind: 'ring' });
     }
-    function makeTrap() {
-      return { x: 250 + Math.random() * (WORLD_SIZE - 500), y: 250 + Math.random() * (WORLD_SIZE - 500), r: 34 + Math.random() * 10, angle: Math.random() * Math.PI * 2 };
-    }
+    function makeTrap() { return { x: 450 + Math.random() * (WORLD_SIZE - 900), y: 450 + Math.random() * (WORLD_SIZE - 900), r: 36 + Math.random() * 12, angle: Math.random() * Math.PI * 2 }; }
     function spawnHole(type) {
+      const px = session?.camera?.x || WORLD_SIZE / 2, py = session?.camera?.y || WORLD_SIZE / 2;
       return {
-        type, x: 400 + Math.random() * (WORLD_SIZE - 800), y: 400 + Math.random() * (WORLD_SIZE - 800),
-        r: 48, life: 22, angle: 0
+        type,
+        x: Math.max(1000, Math.min(WORLD_SIZE - 1000, px + (Math.random() - 0.5) * 3200)),
+        y: Math.max(1000, Math.min(WORLD_SIZE - 1000, py + (Math.random() - 0.5) * 3200)),
+        r: type === 'black' ? 72 : 54,
+        pullRange: type === 'black' ? 1050 : 540,
+        life: 24, angle: 0
       };
     }
 
-    function startMatch(room) {
+    function startMatch(room, botOverride = null) {
       switchView('view-game');
-      const sx = 500 + Math.random() * (WORLD_SIZE - 1000), sy = 500 + Math.random() * (WORLD_SIZE - 1000);
+      const sx = 1400 + Math.random() * (WORLD_SIZE - 2800), sy = 1400 + Math.random() * (WORLD_SIZE - 2800);
+      const botCount = botOverride !== null ? botOverride : BOT_TARGET;
+      const rk = getRankInfo(userState.rankPoints);
       session = {
-        room, peakMass: 38, kills: 0,
+        room, peakMass: 38, kills: 0, activityScore: 0, lives: 3, timeLeft: MATCH_DURATION_SEC,
         camera: { x: sx, y: sy, zoom: 1.0 },
         playerCells: [{ id: 'p_0', x: sx, y: sy, vx: 0, vy: 0, mass: 38, mergeAt: 0, scaleAnim: 1 }],
-        foods: Array.from({ length: FOOD_TARGET }, () => ({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, mass: 1.6, color: ['#E8996B','#7FB69E','#9B8EC7','#F2CC8F','#7CC6FE'][Math.floor(Math.random()*5)] })),
-        ejected: [],
-        traps: Array.from({ length: TRAP_COUNT }, makeTrap),
-        holes: [],
-        nextHoleAt: performance.now() + 9000,
-        particles: []
+        foods: Array.from({ length: FOOD_TARGET }, () => ({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, vx: 0, vy: 0, mass: 1.8, color: ['#E8996B','#7FB69E','#9B8EC7','#F2CC8F','#7CC6FE'][Math.floor(Math.random()*5)] })),
+        ejected: [], traps: Array.from({ length: TRAP_COUNT }, makeTrap),
+        bots: Array.from({ length: botCount }, (_, i) => createBot(i)),
+        holes: [], nextHoleAt: performance.now() + 9000, particles: []
       };
       document.getElementById('hud-room-name').textContent = room.name;
       document.getElementById('hud-room-id').textContent = room.id;
+      document.getElementById('hud-player-name').textContent = userState.name;
+      document.getElementById('hud-player-uid').textContent = userState.publicUid || '-';
+      document.getElementById('hud-player-lv').textContent = userState.level;
+      document.getElementById('hud-player-rank').textContent = rk.tier;
+      document.getElementById('hud-player-coins').textContent = userState.coins;
+      updateLivesHUD();
       const invBtn = document.getElementById('btn-invite-private');
       if (room.type === 'private') invBtn.classList.remove('hidden'); else invBtn.classList.add('hidden');
       joinMatchPresence(room);
@@ -1003,13 +1268,9 @@
       if (inputState.keys['KeyS'] || inputState.keys['ArrowDown']) my += 1;
       if (inputState.keys['KeyA'] || inputState.keys['ArrowLeft']) mx -= 1;
       if (inputState.keys['KeyD'] || inputState.keys['ArrowRight']) mx += 1;
-      if (Math.hypot(mx, my) > 0.08) {
-        const d = Math.hypot(mx, my); return { x: mx / d, y: my / d, active: true, mag: Math.min(1, d) };
-      }
+      if (Math.hypot(mx, my) > 0.08) { const d = Math.hypot(mx, my); return { x: mx / d, y: my / d, active: true, mag: Math.min(1, d) }; }
       if (inputState.mouseActive && session) {
-        const dx = inputState.mouseX - window.innerWidth / 2;
-        const dy = inputState.mouseY - window.innerHeight / 2;
-        const d = Math.hypot(dx, dy);
+        const dx = inputState.mouseX - window.innerWidth / 2, dy = inputState.mouseY - window.innerHeight / 2, d = Math.hypot(dx, dy);
         if (d > 18) return { x: dx / d, y: dy / d, active: true, mag: Math.min(1, d / 120) };
       }
       return { x: 0, y: 0, active: false, mag: 0 };
@@ -1017,46 +1278,30 @@
 
     function triggerSplit() {
       if (!gameActive || !session || session.playerCells.length >= 16) return;
-      const aim = getAimVector();
-      const dx = aim.active ? aim.x : 1, dy = aim.active ? aim.y : 0;
-      const added = [];
+      const aim = getAimVector(), dx = aim.active ? aim.x : 1, dy = aim.active ? aim.y : 0, added = [];
       for (const c of session.playerCells) {
         if (c.mass >= 36 && session.playerCells.length + added.length < 16) {
-          c.mass /= 2;
-          c.scaleAnim = 1.25;
-          c.mergeAt = performance.now() + 9000;
+          c.mass /= 2; c.scaleAnim = 1.24; c.mergeAt = performance.now() + 8500;
           const r = massToRadius(c.mass);
-          added.push({
-            id: `p_${Math.random().toString(36).slice(2,7)}`,
-            x: c.x + dx * r * 0.9, y: c.y + dy * r * 0.9,
-            vx: dx * 560, vy: dy * 560, mass: c.mass,
-            mergeAt: performance.now() + 9000, scaleAnim: 0.72
-          });
-          spawnRingBurst(c.x, c.y, 'rgba(232,153,107,0.7)');
+          added.push({ id: `p_${Math.random().toString(36).slice(2,7)}`, x: c.x + dx * r * 0.9, y: c.y + dy * r * 0.9, vx: dx * 560, vy: dy * 560, mass: c.mass, mergeAt: performance.now() + 8500, scaleAnim: 0.72 });
+          spawnRingBurst(c.x, c.y, 'rgba(232,153,107,0.75)');
         }
       }
       session.playerCells.push(...added);
     }
-
     function triggerEject() {
       if (!gameActive || !session) return;
-      const aim = getAimVector();
-      const dx = aim.active ? aim.x : 1, dy = aim.active ? aim.y : 0;
+      const aim = getAimVector(), dx = aim.active ? aim.x : 1, dy = aim.active ? aim.y : 0;
       let fired = false;
       for (const c of session.playerCells) {
         if (c.mass >= 30) {
-          c.mass -= 10;
-          c.scaleAnim = 0.9;
-          c.vx -= dx * 28; c.vy -= dy * 28;
+          c.mass -= 10; c.scaleAnim = 0.9; c.vx -= dx * 28; c.vy -= dy * 28;
           const r = massToRadius(c.mass);
-          session.ejected.push({
-            x: c.x + dx * (r + 10), y: c.y + dy * (r + 10),
-            vx: dx * 620, vy: dy * 620, mass: 9, color: getSkinById(userState.selectedSkinId).c1
-          });
+          session.ejected.push({ x: c.x + dx * (r + 10), y: c.y + dy * (r + 10), vx: dx * 620, vy: dy * 620, mass: 9, color: getSkinById(userState.selectedSkinId).c1 });
           fired = true;
         }
       }
-      if (fired) spawnRingBurst(session.playerCells[0].x + dx * 25, session.playerCells[0].y + dy * 25, 'rgba(127,182,158,0.6)');
+      if (fired) spawnRingBurst(session.playerCells[0].x + dx * 24, session.playerCells[0].y + dy * 24, 'rgba(127,182,158,0.65)');
     }
 
     function gameLoop(now) {
@@ -1064,7 +1309,10 @@
       const dt = Math.min(0.05, (now - lastFrameTime) / 1000); lastFrameTime = now;
       const tSec = now / 1000;
 
-      // HiDPI crisp canvas sizing
+      session.timeLeft -= dt;
+      if (session.timeLeft <= 0) { exitCurrentMatch(); return; }
+      document.getElementById('hud-timer').textContent = `${String(Math.floor(session.timeLeft / 60)).padStart(2,'0')}:${String(Math.floor(session.timeLeft % 60)).padStart(2,'0')}`;
+
       const dpr = Math.min(2.5, window.devicePixelRatio || 1);
       const vw = window.innerWidth, vh = window.innerHeight;
       if (gameCanvas.width !== Math.round(vw * dpr) || gameCanvas.height !== Math.round(vh * dpr)) {
@@ -1073,25 +1321,21 @@
       }
       gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Hold-to-eject rapid fire
-      if (inputState.ejectHold) {
-        inputState.ejectTimer -= dt;
-        if (inputState.ejectTimer <= 0) { triggerEject(); inputState.ejectTimer = 0.14; }
-      }
+      if (inputState.ejectHold) { inputState.ejectTimer -= dt; if (inputState.ejectTimer <= 0) { triggerEject(); inputState.ejectTimer = 0.14; } }
 
-      // Periodic Black Hole / White Hole (max 1 at a time to prevent clutter)
+      // Black Hole / White Hole (max 1 aktif)
       if (session.holes.length === 0 && now >= session.nextHoleAt) {
         const type = Math.random() < 0.5 ? 'black' : 'white';
         session.holes.push(spawnHole(type));
         session.nextHoleAt = now + 26000 + Math.random() * 14000;
-        pushEventBanner(`hole_${type}`, type === 'black' ? '🌀 BLACK HOLE muncul di arena!' : '✦ WHITE HOLE muncul! Hujan Coin & Makanan!', type === 'black' ? 'bg-slate-900 text-white' : 'bg-amber-400 text-cream-charcoal', 8000);
+        pushEventBanner(`hole_${type}`, type === 'black' ? '🌀 BLACK HOLE muncul!' : '✦ WHITE HOLE muncul!', type === 'black' ? 'bg-slate-900 text-white' : 'bg-amber-400 text-cream-charcoal', 8500);
       }
       for (let i = session.holes.length - 1; i >= 0; i--) {
         const h = session.holes[i];
-        h.life -= dt; h.angle += dt * (h.type === 'black' ? 2.4 : -2.2);
-        if (h.type === 'white' && Math.random() < 0.35 && session.foods.length < FOOD_TARGET + 60) {
-          const a = Math.random() * Math.PI * 2;
-          session.foods.push({ x: h.x + Math.cos(a) * h.r, y: h.y + Math.sin(a) * h.r, mass: 2.2, color: '#F2CC8F' });
+        h.life -= dt; h.angle += dt * (h.type === 'black' ? 2.6 : -2.2);
+        if (h.type === 'white' && Math.random() < 0.7 && session.foods.length < FOOD_TARGET + 180) {
+          const a = Math.random() * Math.PI * 2, sp = 260 + Math.random() * 260;
+          session.foods.push({ x: h.x + Math.cos(a) * (h.r + 14), y: h.y + Math.sin(a) * (h.r + 14), vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, mass: 2.6, color: Math.random() < 0.5 ? '#F2CC8F' : '#FFFFFF' });
         }
         if (h.life <= 0) session.holes.splice(i, 1);
       }
@@ -1099,54 +1343,47 @@
       const aim = getAimVector();
       let totalMass = 0, cx = 0, cy = 0;
 
-      // Update player cells with smooth inertia (~2s deceleration glide after stopping)
-      for (const c of session.playerCells) {
+      for (let ci = session.playerCells.length - 1; ci >= 0; ci--) {
+        const c = session.playerCells[ci];
         c.scaleAnim += (1 - c.scaleAnim) * Math.min(1, dt * 10);
-        const maxSp = Math.max(105, 290 - Math.pow(c.mass, 0.33) * 16);
+        const maxSp = Math.max(110, 295 - Math.pow(c.mass, 0.33) * 16);
         if (aim.active) {
-          const targetVx = aim.x * maxSp * aim.mag;
-          const targetVy = aim.y * maxSp * aim.mag;
-          c.vx += (targetVx - c.vx) * Math.min(1, dt * 7.5);
-          c.vy += (targetVy - c.vy) * Math.min(1, dt * 7.5);
+          c.vx += (aim.x * maxSp * aim.mag - c.vx) * Math.min(1, dt * 7.5);
+          c.vy += (aim.y * maxSp * aim.mag - c.vy) * Math.min(1, dt * 7.5);
         } else {
-          // Smooth ~2s glide deceleration
           const drag = Math.pow(0.24, dt);
           c.vx *= drag; c.vy *= drag;
           if (Math.hypot(c.vx, c.vy) < 1.5) { c.vx = 0; c.vy = 0; }
         }
-
-        // Hole forces
         for (const h of session.holes) {
           const dx = h.x - c.x, dy = h.y - c.y, d = Math.hypot(dx, dy);
-          if (d < 340 && d > 1) {
-            const force = (1 - d / 340) * (h.type === 'black' ? 420 : -520);
+          if (d < h.pullRange && d > 1) {
+            const strength = 1 - d / h.pullRange;
+            const force = strength * (h.type === 'black' ? 720 : -450);
             c.vx += (dx / d) * force * dt; c.vy += (dy / d) * force * dt;
-            if (h.type === 'black' && d < h.r * 0.7 && c.mass > 22) { c.mass -= 18 * dt; }
-            if (h.type === 'white' && d < h.r * 1.2) { c.mass += 8 * dt; }
+            if (h.type === 'black' && d < h.r * 1.2) {
+              c.mass -= Math.max(38, c.mass * 0.58) * dt;
+              if (c.mass >= 55 && session.playerCells.length < 16 && Math.random() < 0.09) {
+                c.mass /= 2; const a = Math.random() * Math.PI * 2;
+                session.playerCells.push({ id: `p_${Math.random().toString(36).slice(2,7)}`, x: c.x + Math.cos(a) * 28, y: c.y + Math.sin(a) * 28, vx: Math.cos(a) * 330, vy: Math.sin(a) * 330, mass: c.mass, mergeAt: now + 6000, scaleAnim: 0.7 });
+                spawnRingBurst(c.x, c.y, '#A855F7');
+              }
+              if (c.mass < 14) { session.playerCells.splice(ci, 1); if (session.playerCells.length === 0) handlePlayerLostAllCells(); break; }
+            }
           }
         }
-
+        if (!session.playerCells[ci]) continue;
         c.x = Math.max(20, Math.min(WORLD_SIZE - 20, c.x + c.vx * dt));
         c.y = Math.max(20, Math.min(WORLD_SIZE - 20, c.y + c.vy * dt));
-
-        // Eat foods
         const r = massToRadius(c.mass);
         for (let i = session.foods.length - 1; i >= 0; i--) {
           const f = session.foods[i];
-          if (Math.hypot(c.x - f.x, c.y - f.y) < r + 6) {
-            c.mass += f.mass;
-            if (Math.random() < 0.25) spawnCoinBurst(f.x, f.y, 1);
-            session.foods.splice(i, 1);
-          }
+          if (Math.hypot(c.x - f.x, c.y - f.y) < r + 6) { c.mass += f.mass; session.activityScore += 1; if (Math.random() < 0.25) spawnCoinBurst(f.x, f.y, 1); session.foods.splice(i, 1); }
         }
-        // Eat ejected
         for (let i = session.ejected.length - 1; i >= 0; i--) {
           const ej = session.ejected[i];
-          if (Math.hypot(c.x - ej.x, c.y - ej.y) < r + 5) {
-            c.mass += ej.mass; session.ejected.splice(i, 1);
-          }
+          if (Math.hypot(c.x - ej.x, c.y - ej.y) < r + 5) { c.mass += ej.mass; session.ejected.splice(i, 1); }
         }
-        // Spiky Trap collision
         for (let ti = 0; ti < session.traps.length; ti++) {
           const tr = session.traps[ti];
           if (c.mass >= 95 && Math.hypot(c.x - tr.x, c.y - tr.y) < r + tr.r * 0.55) {
@@ -1157,180 +1394,164 @@
                 const a = (p / parts) * Math.PI * 2 + Math.random() * 0.4;
                 session.playerCells.push({ id: `p_${Math.random().toString(36).slice(2,7)}`, x: c.x + Math.cos(a) * 26, y: c.y + Math.sin(a) * 26, vx: Math.cos(a) * 420, vy: Math.sin(a) * 420, mass: c.mass * 0.55, mergeAt: now + 8000, scaleAnim: 0.7 });
               }
-              spawnRingBurst(tr.x, tr.y, '#7FB69E');
-              session.traps[ti] = makeTrap();
+              spawnRingBurst(tr.x, tr.y, '#7FB69E'); session.traps[ti] = makeTrap();
             }
           }
         }
         totalMass += c.mass; cx += c.x * c.mass; cy += c.y * c.mass;
       }
 
-      // Cell separation & merging
+      // Auto-merge
       for (let i = 0; i < session.playerCells.length; i++) {
         for (let j = i + 1; j < session.playerCells.length; j++) {
           const a = session.playerCells[i], b = session.playerCells[j];
-          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1;
-          const minDist = massToRadius(a.mass) + massToRadius(b.mass);
-          if (now > a.mergeAt && now > b.mergeAt && d < minDist * 0.65) {
-            a.mass += b.mass; a.scaleAnim = 1.15; session.playerCells.splice(j, 1); j--; continue;
-          } else if (d < minDist) {
-            const push = (minDist - d) * 0.5;
-            a.x -= (dx / d) * push * 0.28; a.y -= (dy / d) * push * 0.28;
-            b.x += (dx / d) * push * 0.28; b.y += (dy / d) * push * 0.28;
+          const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, minDist = massToRadius(a.mass) + massToRadius(b.mass);
+          if (now > a.mergeAt && now > b.mergeAt && d < minDist * 0.75) { a.mass += b.mass; a.scaleAnim = 1.16; session.playerCells.splice(j, 1); j--; continue; }
+          if (d < minDist) { const p = (minDist - d) * 0.5; a.x -= (dx / d) * p * 0.3; a.y -= (dy / d) * p * 0.3; b.x += (dx / d) * p * 0.3; b.y += (dy / d) * p * 0.3; }
+        }
+      }
+
+      for (const f of session.foods) {
+        if (f.vx || f.vy) { f.x = Math.max(12, Math.min(WORLD_SIZE - 12, f.x + f.vx * dt)); f.y = Math.max(12, Math.min(WORLD_SIZE - 12, f.y + f.vy * dt)); f.vx *= Math.pow(0.2, dt); f.vy *= Math.pow(0.2, dt); if (Math.hypot(f.vx, f.vy) < 4) { f.vx = 0; f.vy = 0; } }
+      }
+
+      // Bots
+      const pMain = session.playerCells[0];
+      for (let bi = session.bots.length - 1; bi >= 0; bi--) {
+        const b = session.bots[bi];
+        let tx = 0, ty = 0;
+        const distP = pMain ? Math.hypot(pMain.x - b.x, pMain.y - b.y) : 9999;
+        if (pMain && distP < 700) {
+          if (pMain.mass > b.mass * 1.18) { tx = b.x - pMain.x; ty = b.y - pMain.y; }
+          else if (b.mass > pMain.mass * 1.18 && (b.aiType === 'agresif' || (b.aiType === 'normal' && distP < 460))) { tx = pMain.x - b.x; ty = pMain.y - b.y; }
+        }
+        if (tx === 0 && ty === 0) {
+          let bestD = 520, bestF = null;
+          for (let fi = 0; fi < Math.min(80, session.foods.length); fi++) { const f = session.foods[fi], fd = Math.hypot(f.x - b.x, f.y - b.y); if (fd < bestD) { bestD = fd; bestF = f; } }
+          if (bestF) { tx = bestF.x - b.x; ty = bestF.y - b.y; } else { tx = Math.cos(tSec + bi) * 100; ty = Math.sin(tSec * 0.7 + bi) * 100; }
+        }
+        const td = Math.hypot(tx, ty) || 1, bSp = Math.max(95, 240 - Math.pow(b.mass, 0.34) * 15);
+        b.vx += ((tx / td) * bSp - b.vx) * Math.min(1, dt * 4); b.vy += ((ty / td) * bSp - b.vy) * Math.min(1, dt * 4);
+        b.x = Math.max(30, Math.min(WORLD_SIZE - 30, b.x + b.vx * dt)); b.y = Math.max(30, Math.min(WORLD_SIZE - 30, b.y + b.vy * dt));
+        const br = massToRadius(b.mass);
+        for (let i = session.foods.length - 1; i >= 0; i--) if (Math.hypot(b.x - session.foods[i].x, b.y - session.foods[i].y) < br + 5) { b.mass += session.foods[i].mass; session.foods.splice(i, 1); break; }
+        for (let ci = session.playerCells.length - 1; ci >= 0; ci--) {
+          const pc = session.playerCells[ci], d = Math.hypot(pc.x - b.x, pc.y - b.y);
+          if (pc.mass > b.mass * 1.18 && d < massToRadius(pc.mass) * 0.72) {
+            pc.mass += b.mass; session.kills += 1; session.activityScore += 35;
+            spawnCoinBurst(b.x, b.y, 10);
+            pushEventBanner(`kill_b_${b.id}`, `⚔ ${userState.name} menelan ${b.name}`, 'bg-cream-coral text-white', 3800);
+            session.bots[bi] = createBot(bi); break;
+          } else if (b.mass > pc.mass * 1.18 && d < br * 0.72) {
+            b.mass += pc.mass; session.playerCells.splice(ci, 1);
+            if (session.playerCells.length === 0) handlePlayerLostAllCells();
+            break;
           }
         }
       }
 
-      // Update ejected pellets
-      for (let i = session.ejected.length - 1; i >= 0; i--) {
-        const ej = session.ejected[i];
-        ej.x = Math.max(12, Math.min(WORLD_SIZE - 12, ej.x + ej.vx * dt));
-        ej.y = Math.max(12, Math.min(WORLD_SIZE - 12, ej.y + ej.vy * dt));
-        ej.vx *= Math.pow(0.18, dt); ej.vy *= Math.pow(0.18, dt);
-      }
-      // Update traps rotation
+      for (let i = session.ejected.length - 1; i >= 0; i--) { const ej = session.ejected[i]; ej.x = Math.max(12, Math.min(WORLD_SIZE - 12, ej.x + ej.vx * dt)); ej.y = Math.max(12, Math.min(WORLD_SIZE - 12, ej.y + ej.vy * dt)); ej.vx *= Math.pow(0.18, dt); ej.vy *= Math.pow(0.18, dt); }
       for (const tr of session.traps) tr.angle += dt * 0.55;
-      // Update particles
-      for (let i = session.particles.length - 1; i >= 0; i--) {
-        const pt = session.particles[i];
-        pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.94; pt.vy *= 0.94;
-        if (pt.life <= 0) session.particles.splice(i, 1);
-      }
-      while (session.foods.length < FOOD_TARGET) {
-        session.foods.push({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, mass: 1.6, color: ['#E8996B','#7FB69E','#9B8EC7','#F2CC8F','#7CC6FE'][Math.floor(Math.random()*5)] });
-      }
+      for (let i = session.particles.length - 1; i >= 0; i--) { const pt = session.particles[i]; pt.life -= dt; pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vx *= 0.94; pt.vy *= 0.94; if (pt.life <= 0) session.particles.splice(i, 1); }
+      while (session.foods.length < FOOD_TARGET) session.foods.push({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, vx: 0, vy: 0, mass: 1.8, color: ['#E8996B','#7FB69E','#9B8EC7','#F2CC8F','#7CC6FE'][Math.floor(Math.random()*5)] });
       if (totalMass > session.peakMass) session.peakMass = totalMass;
 
-      // Smart Camera with Auto Zoom-Out
-      const targetCamX = cx / Math.max(1, totalMass), targetCamY = cy / Math.max(1, totalMass);
-      const targetZoom = Math.max(0.42, Math.min(1.05, 1.05 / Math.pow(Math.max(1, totalMass / 45), 0.19)));
-      session.camera.x += (targetCamX - session.camera.x) * Math.min(1, dt * 8);
-      session.camera.y += (targetCamY - session.camera.y) * Math.min(1, dt * 8);
-      session.camera.zoom += (targetZoom - session.camera.zoom) * Math.min(1, dt * 3.5);
-
+      // Smart Camera Auto Zoom-Out
+      if (totalMass > 0) {
+        const targetZoom = Math.max(0.4, Math.min(1.05, 1.05 / Math.pow(Math.max(1, totalMass / 45), 0.19)));
+        session.camera.x += (cx / totalMass - session.camera.x) * Math.min(1, dt * 8);
+        session.camera.y += (cy / totalMass - session.camera.y) * Math.min(1, dt * 8);
+        session.camera.zoom += (targetZoom - session.camera.zoom) * Math.min(1, dt * 3.5);
+      }
       document.getElementById('hud-mass').textContent = Math.floor(totalMass).toLocaleString('id-ID');
 
-      // Remote player eat check
       const fb = getFb();
-      for (const [rUid, rp] of Object.entries(fbRemotePlayers)) {
-        for (const rc of (rp.cells || [])) {
-          for (const hc of session.playerCells) {
-            if (hc.mass > rc.mass * 1.18 && Math.hypot(hc.x - rc.x, hc.y - rc.y) < massToRadius(hc.mass) * 0.72) {
-              fb.fns.push(fb.fns.ref(fb.db, `matches/${fbPresenceRoomId}/inbox/${rUid}`), { type: 'eat', from: userState.authUid, cellId: rc.id });
-            }
-          }
-        }
-      }
+      for (const [rUid, rp] of Object.entries(fbRemotePlayers)) for (const rc of (rp.cells || [])) for (const hc of session.playerCells) if (hc.mass > rc.mass * 1.18 && Math.hypot(hc.x - rc.x, hc.y - rc.y) < massToRadius(hc.mass) * 0.72) fb.fns.push(fb.fns.ref(fb.db, `matches/${fbPresenceRoomId}/inbox/${rUid}`), { type: 'eat', from: userState.authUid, cellId: rc.id });
       pushMatchPresence();
 
-      // ===================== RENDER WORLD =====================
-      gctx.clearRect(0, 0, vw, vh);
-      gctx.fillStyle = '#FAF6F0'; gctx.fillRect(0, 0, vw, vh);
-      gctx.save();
-      gctx.translate(vw / 2, vh / 2);
-      gctx.scale(session.camera.zoom, session.camera.zoom);
-      gctx.translate(-session.camera.x, -session.camera.y);
+      // Render
+      gctx.clearRect(0, 0, vw, vh); gctx.fillStyle = '#FAF6F0'; gctx.fillRect(0, 0, vw, vh);
+      gctx.save(); gctx.translate(vw / 2, vh / 2); gctx.scale(session.camera.zoom, session.camera.zoom); gctx.translate(-session.camera.x, -session.camera.y);
 
-      // Crisp grid
+      const halfW = vw / (2 * session.camera.zoom) + 140, halfH = vh / (2 * session.camera.zoom) + 140;
+      const minX = Math.max(0, Math.floor((session.camera.x - halfW) / 80) * 80), maxX = Math.min(WORLD_SIZE, Math.ceil((session.camera.x + halfW) / 80) * 80);
+      const minY = Math.max(0, Math.floor((session.camera.y - halfH) / 80) * 80), maxY = Math.min(WORLD_SIZE, Math.ceil((session.camera.y + halfH) / 80) * 80);
+
       gctx.strokeStyle = 'rgba(74,66,56,0.06)'; gctx.lineWidth = 1;
-      for (let gx = 0; gx <= WORLD_SIZE; gx += 80) { gctx.beginPath(); gctx.moveTo(gx, 0); gctx.lineTo(gx, WORLD_SIZE); gctx.stroke(); }
-      for (let gy = 0; gy <= WORLD_SIZE; gy += 80) { gctx.beginPath(); gctx.moveTo(0, gy); gctx.lineTo(WORLD_SIZE, gy); gctx.stroke(); }
-      gctx.strokeStyle = '#E8996B'; gctx.lineWidth = 8; gctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      for (let gx = minX; gx <= maxX; gx += 80) { gctx.beginPath(); gctx.moveTo(gx, minY); gctx.lineTo(gx, maxY); gctx.stroke(); }
+      for (let gy = minY; gy <= maxY; gy += 80) { gctx.beginPath(); gctx.moveTo(minX, gy); gctx.lineTo(maxX, gy); gctx.stroke(); }
+      gctx.strokeStyle = '#E8996B'; gctx.lineWidth = 10; gctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
 
-      // Holes
       for (const h of session.holes) {
         gctx.save(); gctx.translate(h.x, h.y); gctx.rotate(h.angle);
-        const hg = gctx.createRadialGradient(0, 0, h.r * 0.15, 0, 0, h.r * 2.2);
-        if (h.type === 'black') { hg.addColorStop(0, '#0F172A'); hg.addColorStop(0.4, 'rgba(88,28,135,0.65)'); hg.addColorStop(1, 'rgba(15,23,42,0)'); }
-        else { hg.addColorStop(0, '#FFFFFF'); hg.addColorStop(0.4, 'rgba(242,204,143,0.75)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); }
-        gctx.fillStyle = hg; gctx.beginPath(); gctx.arc(0, 0, h.r * 2.2, 0, Math.PI * 2); gctx.fill();
-        gctx.strokeStyle = h.type === 'black' ? '#A855F7' : '#F59E0B'; gctx.lineWidth = 3;
-        gctx.setLineDash([12, 8]); gctx.beginPath(); gctx.arc(0, 0, h.r * 1.15, 0, Math.PI * 2); gctx.stroke();
+        const hg = gctx.createRadialGradient(0, 0, h.r * 0.15, 0, 0, h.r * 2.4);
+        if (h.type === 'black') { hg.addColorStop(0, '#0F172A'); hg.addColorStop(0.45, 'rgba(88,28,135,0.72)'); hg.addColorStop(1, 'rgba(15,23,42,0)'); }
+        else { hg.addColorStop(0, '#FFFFFF'); hg.addColorStop(0.45, 'rgba(242,204,143,0.82)'); hg.addColorStop(1, 'rgba(255,255,255,0)'); }
+        gctx.fillStyle = hg; gctx.beginPath(); gctx.arc(0, 0, h.r * 2.4, 0, Math.PI * 2); gctx.fill();
+        gctx.strokeStyle = h.type === 'black' ? '#A855F7' : '#F59E0B'; gctx.lineWidth = 3.5; gctx.setLineDash([14, 10]);
+        gctx.beginPath(); gctx.arc(0, 0, h.r * 1.18, 0, Math.PI * 2); gctx.stroke();
         gctx.restore();
       }
-
-      // Foods
-      for (const f of session.foods) { gctx.beginPath(); gctx.arc(f.x, f.y, 5.5, 0, Math.PI * 2); gctx.fillStyle = f.color; gctx.fill(); }
-      // Ejected
+      for (const f of session.foods) { if (f.x < minX || f.x > maxX || f.y < minY || f.y > maxY) continue; gctx.beginPath(); gctx.arc(f.x, f.y, 5.5, 0, Math.PI * 2); gctx.fillStyle = f.color; gctx.fill(); }
       for (const ej of session.ejected) { gctx.beginPath(); gctx.arc(ej.x, ej.y, 10, 0, Math.PI * 2); gctx.fillStyle = ej.color; gctx.fill(); gctx.strokeStyle = '#fff'; gctx.lineWidth = 2; gctx.stroke(); }
-
-      // Spiky Traps
       for (const tr of session.traps) {
-        gctx.save(); gctx.translate(tr.x, tr.y); gctx.rotate(tr.angle);
-        gctx.beginPath();
-        const spikes = 16;
-        for (let s = 0; s < spikes * 2; s++) {
-          const rr = s % 2 === 0 ? tr.r * 1.18 : tr.r * 0.88;
-          const a = (s / (spikes * 2)) * Math.PI * 2;
-          if (s === 0) gctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else gctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-        }
-        gctx.closePath();
-        gctx.fillStyle = 'rgba(127,182,158,0.82)'; gctx.fill();
-        gctx.strokeStyle = '#3D7A63'; gctx.lineWidth = 2.5; gctx.stroke();
-        gctx.restore();
+        if (tr.x < minX || tr.x > maxX || tr.y < minY || tr.y > maxY) continue;
+        gctx.save(); gctx.translate(tr.x, tr.y); gctx.rotate(tr.angle); gctx.beginPath();
+        for (let s = 0; s < 32; s++) { const rr = s % 2 === 0 ? tr.r * 1.18 : tr.r * 0.88, a = (s / 32) * Math.PI * 2; if (s === 0) gctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else gctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+        gctx.closePath(); gctx.fillStyle = 'rgba(127,182,158,0.85)'; gctx.fill(); gctx.strokeStyle = '#3D7A63'; gctx.lineWidth = 2.5; gctx.stroke(); gctx.restore();
       }
-
-      // Remote players
+      for (const b of session.bots) {
+        if (b.x < minX || b.x > maxX || b.y < minY || b.y > maxY) continue;
+        const rr = massToRadius(b.mass), rk = getRankInfo(b.rankPoints);
+        drawFireAura(gctx, b.x, b.y, rr, rk.fire, tSec, rk.index);
+        drawPatternedSkin(gctx, b.x, b.y, rr, getSkinById(b.skinId), tSec);
+        gctx.fillStyle = '#FFFFFF'; gctx.strokeStyle = 'rgba(74,66,56,0.72)'; gctx.lineWidth = 3; gctx.font = `800 ${Math.max(12, Math.min(22, rr * 0.34))}px Inter`; gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.strokeText(b.name, b.x, b.y); gctx.fillText(b.name, b.x, b.y);
+      }
       for (const rp of Object.values(fbRemotePlayers)) {
         const sk = getSkinById(rp.skinId), rk = getRankInfo(rp.rankPoints || 0);
         for (const rc of (rp.cells || [])) {
+          if (rc.x < minX || rc.x > maxX || rc.y < minY || rc.y > maxY) continue;
           const rr = massToRadius(rc.mass);
-          if (rk.aura) {
-            gctx.beginPath(); gctx.arc(rc.x, rc.y, rr + 6 + Math.sin(tSec * 4) * 3, 0, Math.PI * 2);
-            gctx.strokeStyle = rk.aura; gctx.lineWidth = 3.5; gctx.stroke();
-          }
+          drawFireAura(gctx, rc.x, rc.y, rr, rk.fire, tSec, rk.index);
           drawPatternedSkin(gctx, rc.x, rc.y, rr, sk, tSec);
-          gctx.fillStyle = '#FFFFFF'; gctx.strokeStyle = 'rgba(74,66,56,0.7)'; gctx.lineWidth = 3;
-          gctx.font = `800 ${Math.max(12, Math.min(24, rr * 0.36))}px Inter`; gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
-          gctx.strokeText(rp.name, rc.x, rc.y); gctx.fillText(rp.name, rc.x, rc.y);
+          gctx.fillStyle = '#FFFFFF'; gctx.strokeStyle = 'rgba(74,66,56,0.72)'; gctx.lineWidth = 3; gctx.font = `800 ${Math.max(12, Math.min(24, rr * 0.36))}px Inter`; gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.strokeText(rp.name, rc.x, rc.y); gctx.fillText(rp.name, rc.x, rc.y);
         }
       }
-
-      // Player cells
       const mySk = getSkinById(userState.selectedSkinId), myRk = getRankInfo(userState.rankPoints);
       for (const c of session.playerCells) {
         const rr = massToRadius(c.mass) * c.scaleAnim;
-        if (myRk.aura) {
-          gctx.beginPath(); gctx.arc(c.x, c.y, rr + 7 + Math.sin(tSec * 4.5) * 3.5, 0, Math.PI * 2);
-          gctx.strokeStyle = myRk.aura; gctx.lineWidth = 4; gctx.stroke();
-        }
+        drawFireAura(gctx, c.x, c.y, rr, myRk.fire, tSec, myRk.index);
         drawPatternedSkin(gctx, c.x, c.y, rr, mySk, tSec);
-        gctx.fillStyle = '#FFFFFF'; gctx.strokeStyle = 'rgba(74,66,56,0.75)'; gctx.lineWidth = 3.5;
-        gctx.font = `800 ${Math.max(12, Math.min(26, rr * 0.38))}px Inter`; gctx.textAlign = 'center'; gctx.textBaseline = 'middle';
-        gctx.strokeText(userState.name, c.x, c.y); gctx.fillText(userState.name, c.x, c.y);
+        gctx.fillStyle = '#FFFFFF'; gctx.strokeStyle = 'rgba(74,66,56,0.75)'; gctx.lineWidth = 3.5; gctx.font = `800 ${Math.max(12, Math.min(26, rr * 0.38))}px Inter`; gctx.textAlign = 'center'; gctx.textBaseline = 'middle'; gctx.strokeText(userState.name, c.x, c.y); gctx.fillText(userState.name, c.x, c.y);
       }
-
-      // Particles (coins & rings)
       for (const pt of session.particles) {
-        const alpha = Math.max(0, pt.life / pt.maxLife);
-        gctx.save(); gctx.globalAlpha = alpha;
-        if (pt.kind === 'ring') {
-          gctx.beginPath(); gctx.arc(pt.x, pt.y, pt.r + (1 - alpha) * 48, 0, Math.PI * 2);
-          gctx.strokeStyle = pt.color; gctx.lineWidth = 4; gctx.stroke();
-        } else {
-          gctx.beginPath(); gctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-          gctx.fillStyle = pt.color; gctx.fill();
-        }
+        const alpha = Math.max(0, pt.life / pt.maxLife); gctx.save(); gctx.globalAlpha = alpha;
+        if (pt.kind === 'ring') { gctx.beginPath(); gctx.arc(pt.x, pt.y, pt.r + (1 - alpha) * 48, 0, Math.PI * 2); gctx.strokeStyle = pt.color; gctx.lineWidth = 4; gctx.stroke(); }
+        else { gctx.beginPath(); gctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); gctx.fillStyle = pt.color; gctx.fill(); }
         gctx.restore();
       }
       gctx.restore();
 
-      // Minimap
-      mctx.clearRect(0, 0, 110, 110);
-      mctx.fillStyle = '#F3ECE1'; mctx.fillRect(0, 0, 110, 110);
-      const ms = 110 / WORLD_SIZE;
-      for (const tr of session.traps) { mctx.fillStyle = '#7FB69E'; mctx.fillRect(tr.x * ms - 1.5, tr.y * ms - 1.5, 3, 3); }
-      for (const h of session.holes) { mctx.fillStyle = h.type === 'black' ? '#1E293B' : '#F59E0B'; mctx.beginPath(); mctx.arc(h.x * ms, h.y * ms, 4, 0, Math.PI * 2); mctx.fill(); }
-      for (const rp of Object.values(fbRemotePlayers)) {
-        const rc = (rp.cells || [])[0]; if (!rc) continue;
-        mctx.fillStyle = '#9B8EC7'; mctx.beginPath(); mctx.arc(rc.x * ms, rc.y * ms, 2.8, 0, Math.PI * 2); mctx.fill();
-      }
+      // Minimap with camera viewport box
+      mctx.clearRect(0, 0, 128, 128); mctx.fillStyle = '#F3ECE1'; mctx.fillRect(0, 0, 128, 128);
+      const ms = 128 / WORLD_SIZE;
+      for (const tr of session.traps) { mctx.fillStyle = '#7FB69E'; mctx.fillRect(tr.x * ms - 1, tr.y * ms - 1, 2, 2); }
+      for (const h of session.holes) { mctx.fillStyle = h.type === 'black' ? '#1E293B' : '#F59E0B'; mctx.beginPath(); mctx.arc(h.x * ms, h.y * ms, 4.5, 0, Math.PI * 2); mctx.fill(); }
+      for (const b of session.bots) { mctx.fillStyle = 'rgba(138,127,114,0.65)'; mctx.beginPath(); mctx.arc(b.x * ms, b.y * ms, 1.8, 0, Math.PI * 2); mctx.fill(); }
+      for (const rp of Object.values(fbRemotePlayers)) { const rc = (rp.cells || [])[0]; if (!rc) continue; mctx.fillStyle = '#9B8EC7'; mctx.beginPath(); mctx.arc(rc.x * ms, rc.y * ms, 3, 0, Math.PI * 2); mctx.fill(); }
       if (session.playerCells[0]) {
-        mctx.fillStyle = '#E8996B'; mctx.beginPath(); mctx.arc(session.playerCells[0].x * ms, session.playerCells[0].y * ms, 3.6, 0, Math.PI * 2); mctx.fill();
+        const p0 = session.playerCells[0];
+        mctx.fillStyle = '#E8996B'; mctx.beginPath(); mctx.arc(p0.x * ms, p0.y * ms, 3.8, 0, Math.PI * 2); mctx.fill();
+        const vwMap = (vw / session.camera.zoom) * ms, vhMap = (vh / session.camera.zoom) * ms;
+        mctx.strokeStyle = 'rgba(74,66,56,0.55)'; mctx.lineWidth = 1.2;
+        mctx.strokeRect((session.camera.x * ms) - vwMap / 2, (session.camera.y * ms) - vhMap / 2, vwMap, vhMap);
       }
 
-      // Live Top Massa Leaderboard
-      const lb = [{ name: userState.name, mass: totalMass, me: true }, ...Object.values(fbRemotePlayers).map(p => ({ name: p.name, mass: (p.cells || []).reduce((s, x) => s + (x.mass || 0), 0) }))].sort((a, b) => b.mass - a.mass);
+      const lb = [
+        { name: userState.name, mass: totalMass, me: true },
+        ...session.bots.map(b => ({ name: b.name, mass: b.mass })),
+        ...Object.values(fbRemotePlayers).map(p => ({ name: p.name, mass: (p.cells || []).reduce((s, x) => s + (x.mass || 0), 0) }))
+      ].sort((a, b) => b.mass - a.mass);
       document.getElementById('hud-live-lb').innerHTML = lb.slice(0, 5).map((x, i) => `<div class="flex justify-between ${x.me ? 'text-cream-coral font-extrabold' : 'font-semibold'}"><span class="truncate pr-1">${i + 1}. ${esc(x.name)}</span><span>${Math.floor(x.mass)}</span></div>`).join('');
 
       gameLoopId = requestAnimationFrame(gameLoop);
@@ -1339,12 +1560,31 @@
     async function exitCurrentMatch() {
       if (!gameActive || !session) return;
       gameActive = false; cancelAnimationFrame(gameLoopId);
-      const peak = Math.floor(session.peakMass), earnedCoins = Math.min(220, Math.floor(peak * 0.12 + session.kills * 20)), earnedXp = Math.min(240, 20 + session.kills * 25 + Math.floor(peak * 0.04));
-      userState.matches += 1; if (peak > userState.topMass) userState.topMass = peak; userState.coins += earnedCoins; userState.xp += earnedXp;
-      if (session.room.type === 'ranked') userState.rankPoints += 25 + session.kills * 18;
-      while (userState.xp >= getXpForNextLevel(userState.level) && userState.level < 1000) { userState.xp -= getXpForNextLevel(userState.level); userState.level += 1; if (userState.level > userState.topLevel) userState.topLevel = userState.level; }
+      const peak = Math.floor(session.peakMass), isPrivate = session.room.type === 'private', isRanked = session.room.type === 'ranked';
+      const hasActivity = session.activityScore >= 12 || session.kills > 0;
+      let earnedCoins = 0, earnedXp = 0, earnedRxp = 0, note = '';
+      if (isPrivate) note = 'Room Private tidak memberi XP Level maupun XP Rank.';
+      else if (!hasActivity) note = 'Aktivitas belum cukup untuk mendapatkan XP/Coin.';
+      else {
+        earnedCoins = Math.min(220, Math.floor(peak * 0.1 + session.kills * 20));
+        earnedXp = Math.min(260, Math.floor(session.activityScore * 0.8 + session.kills * 25 + peak * 0.03));
+        if (isRanked) earnedRxp = Math.min(180, 15 + session.kills * 22 + Math.floor(peak * 0.04));
+        else note = 'Arena Publik hanya memberi XP Level & Coin.';
+      }
+      if (isRanked && session.room.id) await getFb()?.fns.remove(getFb().fns.ref(getFb().db, `rooms/${session.room.id}`)).catch(() => {});
+      userState.matches += 1; if (peak > userState.topMass) userState.topMass = peak;
+      userState.coins += earnedCoins; userState.xp += earnedXp; userState.rankPoints += earnedRxp;
+      while (userState.xp >= getXpForNextLevel(userState.level) && userState.level < 1000) {
+        userState.xp -= getXpForNextLevel(userState.level); userState.level += 1;
+        if (userState.level > userState.topLevel) userState.topLevel = userState.level;
+      }
       await leaveMatchPresence(); await syncUserToFirebase(); session = null; refreshLobbyUI(); switchView('view-lobby');
-      document.getElementById('res-mass').textContent = peak.toLocaleString('id-ID'); document.getElementById('res-coins').textContent = `+${earnedCoins}`; document.getElementById('res-xp').textContent = `+${earnedXp}`; openModal('modal-result');
+      document.getElementById('res-note').textContent = note;
+      document.getElementById('res-mass').textContent = peak.toLocaleString('id-ID');
+      document.getElementById('res-coins').textContent = `+${earnedCoins}`;
+      document.getElementById('res-xp').textContent = `+${earnedXp}`;
+      document.getElementById('res-rxp').textContent = `+${earnedRxp}`;
+      openModal('modal-result');
     }
 
     // ===================== MULTITOUCH & PC INPUT =====================
@@ -1357,65 +1597,35 @@
       joyKnob.style.transform = `translate3d(${dx}px,${dy}px,0)`;
       inputState.joyDx = dx / maxR; inputState.joyDy = dy / maxR;
     }
-    joyZone.addEventListener('touchstart', e => {
-      e.preventDefault();
-      if (inputState.joyTouchId !== null) return;
-      const t = e.changedTouches[0];
-      inputState.joyActive = true; inputState.joyTouchId = t.identifier;
-      updateJoy(t.clientX, t.clientY);
-    }, { passive: false });
-    window.addEventListener('touchmove', e => {
-      if (inputState.joyTouchId === null) return;
-      for (const t of e.changedTouches) if (t.identifier === inputState.joyTouchId) updateJoy(t.clientX, t.clientY);
-    }, { passive: false });
-    window.addEventListener('touchend', e => {
-      for (const t of e.changedTouches) if (t.identifier === inputState.joyTouchId) {
-        inputState.joyActive = false; inputState.joyTouchId = null;
-        inputState.joyDx = 0; inputState.joyDy = 0;
-        joyKnob.style.transform = 'translate3d(0,0,0)';
-      }
-    });
+    joyZone.addEventListener('touchstart', e => { e.preventDefault(); if (inputState.joyTouchId !== null) return; const t = e.changedTouches[0]; inputState.joyActive = true; inputState.joyTouchId = t.identifier; updateJoy(t.clientX, t.clientY); }, { passive: false });
+    window.addEventListener('touchmove', e => { if (inputState.joyTouchId === null) return; for (const t of e.changedTouches) if (t.identifier === inputState.joyTouchId) updateJoy(t.clientX, t.clientY); }, { passive: false });
+    window.addEventListener('touchend', e => { for (const t of e.changedTouches) if (t.identifier === inputState.joyTouchId) { inputState.joyActive = false; inputState.joyTouchId = null; inputState.joyDx = 0; inputState.joyDy = 0; joyKnob.style.transform = 'translate3d(0,0,0)'; } });
 
-    // Multitouch Split button
     const btnSplit = document.getElementById('btn-ctrl-split');
     btnSplit.addEventListener('touchstart', e => { e.preventDefault(); btnSplit.classList.add('is-held'); triggerSplit(); }, { passive: false });
     btnSplit.addEventListener('touchend', () => btnSplit.classList.remove('is-held'));
     btnSplit.addEventListener('mousedown', e => { e.preventDefault(); btnSplit.classList.add('is-held'); triggerSplit(); });
     window.addEventListener('mouseup', () => btnSplit.classList.remove('is-held'));
 
-    // Multitouch Eject button (tap & hold)
     const btnEject = document.getElementById('btn-ctrl-eject');
     const startEjectHold = (e) => { e.preventDefault(); btnEject.classList.add('is-held'); inputState.ejectHold = true; inputState.ejectTimer = 0.14; triggerEject(); };
     const stopEjectHold = () => { btnEject.classList.remove('is-held'); inputState.ejectHold = false; };
     btnEject.addEventListener('touchstart', startEjectHold, { passive: false });
-    btnEject.addEventListener('touchend', stopEjectHold);
-    btnEject.addEventListener('touchcancel', stopEjectHold);
-    btnEject.addEventListener('mousedown', startEjectHold);
-    window.addEventListener('mouseup', stopEjectHold);
+    btnEject.addEventListener('touchend', stopEjectHold); btnEject.addEventListener('touchcancel', stopEjectHold);
+    btnEject.addEventListener('mousedown', startEjectHold); window.addEventListener('mouseup', stopEjectHold);
 
-    // PC Mouse Follow & Keyboard
     gameCanvas.addEventListener('mousemove', e => { inputState.mouseActive = true; inputState.mouseX = e.clientX; inputState.mouseY = e.clientY; });
     gameCanvas.addEventListener('mouseleave', () => { inputState.mouseActive = false; });
-    window.addEventListener('keydown', e => {
-      inputState.keys[e.code] = true;
-      if (e.code === 'Space' && !e.repeat) triggerSplit();
-      if (e.code === 'KeyE' || e.code === 'KeyW') { if (!inputState.ejectHold) { inputState.ejectHold = true; inputState.ejectTimer = 0.14; triggerEject(); } }
-    });
-    window.addEventListener('keyup', e => {
-      inputState.keys[e.code] = false;
-      if (e.code === 'KeyE' || e.code === 'KeyW') inputState.ejectHold = false;
-    });
+    window.addEventListener('keydown', e => { inputState.keys[e.code] = true; if (e.code === 'Space' && !e.repeat) triggerSplit(); if (e.code === 'KeyE' || e.code === 'KeyW') { if (!inputState.ejectHold) { inputState.ejectHold = true; inputState.ejectTimer = 0.14; triggerEject(); } } });
+    window.addEventListener('keyup', e => { inputState.keys[e.code] = false; if (e.code === 'KeyE' || e.code === 'KeyW') inputState.ejectHold = false; });
 
-    // Ambient animated canvas (login/lobby background)
+    // Ambient background
     const amb = document.getElementById('ambient-canvas'), actx = amb.getContext('2d');
     const orbs = Array.from({ length: 14 }, (_, i) => ({ x: Math.random() * 1200, y: Math.random() * 800, r: 22 + Math.random() * 40, vx: (Math.random() - 0.5) * 0.45, vy: (Math.random() - 0.5) * 0.45, c: ['rgba(232,153,107,0.16)','rgba(127,182,158,0.15)','rgba(155,142,199,0.14)'][i % 3] }));
     (function drawAmb() {
       amb.width = window.innerWidth; amb.height = window.innerHeight;
       actx.clearRect(0, 0, amb.width, amb.height);
-      for (const o of orbs) {
-        o.x = (o.x + o.vx + amb.width) % amb.width; o.y = (o.y + o.vy + amb.height) % amb.height;
-        actx.beginPath(); actx.arc(o.x, o.y, o.r, 0, Math.PI * 2); actx.fillStyle = o.c; actx.fill();
-      }
+      for (const o of orbs) { o.x = (o.x + o.vx + amb.width) % amb.width; o.y = (o.y + o.vy + amb.height) % amb.height; actx.beginPath(); actx.arc(o.x, o.y, o.r, 0, Math.PI * 2); actx.fillStyle = o.c; actx.fill(); }
       requestAnimationFrame(drawAmb);
     })();
 
@@ -1423,10 +1633,7 @@
       const fb = getFb(); setFirebaseStatusBadge('connecting');
       fb.fns.onValue(fb.fns.ref(fb.db, '.info/connected'), (snap) => { fbConnected = Boolean(snap.val()); setFirebaseStatusBadge(fbConnected ? 'online' : 'offline'); });
     };
-    window.addEventListener('error', (ev) => {
-      const hint = document.getElementById('env-hint');
-      if (hint) hint.textContent = 'Error: ' + (ev.message || 'Gagal memuat skrip');
-    });
+    window.addEventListener('error', (ev) => { const hint = document.getElementById('env-hint'); if (hint) hint.textContent = 'Error: ' + (ev.message || 'Gagal memuat skrip'); });
     switchView('view-login');
   </script>
 </body>
