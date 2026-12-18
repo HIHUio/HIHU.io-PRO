@@ -229,6 +229,13 @@
     .rank-transition-banner {
       animation: rankBannerPop 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+  
+    /* Toast kecil agar tidak menutupi layar di mobile */
+    #toast-container > div { font-size: 11px !important; line-height: 1.25; padding: 6px 10px !important; border-radius: 12px !important;  }
+    @media (orientation: landscape) and (max-height: 560px) {
+      #toast-container { left: auto !important; right: max(8px, env(safe-area-inset-right, 0px)); transform: none !important; width: 36% !important; max-width: 240px !important; top: 6px !important; }
+      #toast-container > div { font-size: 10px !important; padding: 4px 8px !important; text-align: right; }
+    }
   </style>
 </head>
 <body class="bg-cream-bg text-cream-charcoal antialiased selection:bg-cream-coral/30">
@@ -237,7 +244,7 @@
   <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
   <!-- Notifikasi toast -->
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
+  <div id="toast-container" class="fixed left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-1 pointer-events-none w-[72%] max-w-xs" style="top:calc(env(safe-area-inset-top,0px) + 6px)"></div>
 
   <!-- Banner notifikasi Level Up / Rank Up / Rank Down / Blackhole -->
   <div id="rank-event-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[85] pointer-events-none px-5 py-2.5 rounded-2xl shadow-xl border font-display font-extrabold text-xs sm:text-sm tracking-wide text-center max-w-[90vw]"></div>
@@ -2358,13 +2365,14 @@
       el.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold tracking-wide transition-all duration-300 opacity-0 -translate-y-2 text-center`;
       el.textContent = message;
       container.appendChild(el);
+      while (container.children.length > 2) container.firstElementChild.remove();
       requestAnimationFrame(() => {
         el.classList.remove('opacity-0', '-translate-y-2');
       });
       setTimeout(() => {
         el.classList.add('opacity-0', '-translate-y-2');
         setTimeout(() => el.remove(), 300);
-      }, 2400);
+      }, 1800);
     }
 
     function showRankEventBanner(text, kind = 'up') {
@@ -2750,6 +2758,7 @@
         userState.name = randomNames[Math.floor(Math.random() * randomNames.length)] + Math.floor(10 + Math.random() * 89);
       }
       userState.isLoggedIn = true;
+      try { localStorage.removeItem('hihuLoggedOut'); } catch (_) {}
       saveUserState();
       switchView('view-lobby');
       refreshLobbyUI();
@@ -2916,16 +2925,20 @@
           return;
         }
         // Guest hanya masuk lewat tombol (handleLogin). Sesi anonymous lama tidak boleh melewati halaman login.
-        if (account.isAnonymous) return;
+        if (account.isAnonymous) {
+          let savedG = null;
+          try { savedG = JSON.parse(localStorage.getItem('hihu_profile_' + account.uid) || 'null'); } catch (_) {}
+          if (!savedG || !savedG.data || !savedG.data.name || localStorage.getItem('hihuLoggedOut') === '1') return;
+        }
         if (loginInFlight) return;
         const providerId = account.providerData?.[0]?.providerId || '';
-        const provider = providerHint || (providerId === 'google.com'
+        const provider = account.isAnonymous ? 'Guest' : providerHint || (providerId === 'google.com'
           ? 'Google'
           : (userState?.provider === 'TikTok' && userState?.authUid === account.uid ? 'TikTok' : 'Google'));
         completeLogin(provider, account, provider === 'TikTok' ? window.__hihuTikTokProfile : null);
       } else {
         stopAccountListeners();
-        if (userState && (userState.provider === 'Google' || userState.provider === 'TikTok') && userState.authUid) {
+        if (userState && ['Google', 'TikTok', 'Guest'].includes(userState.provider) && userState.authUid) {
           userState.isLoggedIn = false;
           userState.authUid = '';
           userState.email = '';
@@ -2937,6 +2950,7 @@
     };
 
     async function logoutAccount() {
+      try { localStorage.setItem('hihuLoggedOut', '1'); } catch (_) {}
       // Simpan & kirim progres terakhir SEBELUM sesi diputus, supaya tidak ada yang hilang.
       try {
         clearTimeout(fbSyncTimer);
@@ -3974,7 +3988,16 @@
     const gameCanvas = document.getElementById('game-canvas');
     const gctx = gameCanvas.getContext('2d');
 
-    const WORLD_SIZE = 2800;
+    const WORLD_SIZE = 14000;   // diameter 14.000 unit, peta BULAT
+    const WORLD_R = WORLD_SIZE / 2;
+    function circClamp(o, r) {
+      const dx = o.x - WORLD_R, dy = o.y - WORLD_R, lim = WORLD_R - r, d = Math.hypot(dx, dy);
+      if (d > lim && d > 0) { const k = lim / d; o.x = WORLD_R + dx * k; o.y = WORLD_R + dy * k; }
+    }
+    function randInWorld(m) {
+      const a = Math.random() * Math.PI * 2, d = Math.sqrt(Math.random()) * (WORLD_R - m);
+      return { x: WORLD_R + Math.cos(a) * d, y: WORLD_R + Math.sin(a) * d };
+    }
     const FOOD_TARGET = 380;
     const VIRUS_COUNT = 15;
     const MERGE_COOLDOWN_SEC = 20;
@@ -4193,8 +4216,9 @@
       session.playerLives -= 1;
       updateRankedLivesHUD();
 
-      const safeX = 350 + Math.random() * (WORLD_SIZE - 700);
-      const safeY = 350 + Math.random() * (WORLD_SIZE - 700);
+      const _sp_safeX = randInWorld(350);
+      const safeX = _sp_safeX.x;
+      const safeY = _sp_safeX.y;
       session.playerCells = [
         {
           id: 'p_respawn_' + Date.now().toString(36),
@@ -4244,8 +4268,9 @@
 
     function spawnFood(x = null, y = null, mass = null) {
       if (!session) return;
-      const fx = x !== null ? x : 28 + Math.random() * (WORLD_SIZE - 56);
-      const fy = y !== null ? y : 28 + Math.random() * (WORLD_SIZE - 56);
+      const _fp = randInWorld(28);
+      const fx = x !== null ? x : _fp.x;
+      const fy = y !== null ? y : _fp.y;
       const fm = mass !== null ? mass : (1.2 + Math.random() * 1.4);
       session.foods.push({
         x: fx,
@@ -4322,8 +4347,9 @@
         rankedBox.classList.add('hidden');
       }
 
-      const startX = 350 + Math.random() * (WORLD_SIZE - 700);
-      const startY = 350 + Math.random() * (WORLD_SIZE - 700);
+      const _sp_startX = randInWorld(350);
+      const startX = _sp_startX.x;
+      const startY = _sp_startX.y;
 
       session = {
         config,
@@ -4679,6 +4705,7 @@
           const r = massToRadius(cell.mass);
           cell.x = Math.max(r, Math.min(WORLD_SIZE - r, cell.x));
           cell.y = Math.max(r, Math.min(WORLD_SIZE - r, cell.y));
+          circClamp(cell, r);
           cell.glideTimer = Math.max(0, cell.glideTimer - dt);
           const ratio = cell.glideTimer / SPLIT_GLIDE_DURATION_SEC;
           const damping = Math.exp(-(2.4 + (1 - ratio) * 2.2) * dt);
@@ -4734,6 +4761,7 @@
             const r = massToRadius(cell.mass);
             cell.x = Math.max(r, Math.min(WORLD_SIZE - r, cell.x));
             cell.y = Math.max(r, Math.min(WORLD_SIZE - r, cell.y));
+            circClamp(cell, r);
             cell.coastTimer = Math.max(0, cell.coastTimer - dt);
             if (cell.coastTimer <= 0.01) {
               cell.coastVx = 0;
@@ -4753,6 +4781,7 @@
         em.vy *= Math.pow(0.9, dt * 60);
         em.x = Math.max(15, Math.min(WORLD_SIZE - 15, em.x));
         em.y = Math.max(15, Math.min(WORLD_SIZE - 15, em.y));
+        circClamp(em, 15);
 
         for (let v of session.viruses) {
           const dist = Math.hypot(em.x - v.x, em.y - v.y);
@@ -4774,6 +4803,7 @@
         const vr = massToRadius(v.mass);
         v.x = Math.max(vr, Math.min(WORLD_SIZE - vr, v.x));
         v.y = Math.max(vr, Math.min(WORLD_SIZE - vr, v.y));
+        circClamp(v, vr);
       }
 
       const anom = session.anomaly;
@@ -4893,6 +4923,7 @@
         const r = massToRadius(c.mass);
         c.x = Math.max(r, Math.min(WORLD_SIZE - r, c.x));
         c.y = Math.max(r, Math.min(WORLD_SIZE - r, c.y));
+        circClamp(c, r);
       }
 
       for (let i = 0; i < cells.length; i++) {
@@ -5321,7 +5352,9 @@
 
       gctx.strokeStyle = '#E8996B';
       gctx.lineWidth = 10;
-      gctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+      gctx.beginPath();
+      gctx.arc(WORLD_R, WORLD_R, WORLD_R, 0, Math.PI * 2);
+      gctx.stroke();
 
       const anom = session.anomaly;
       if (anom && anom.active) {
@@ -6071,7 +6104,7 @@
     // Sesi Guest lama tidak boleh melewati halaman login secara otomatis.
     // Pulihkan sesi Google/TikTok yang sudah dikonfirmasi Firebase.
     // Login TikTok baru dapat kembali melalui fragment setelah Firebase siap.
-    if (userState.provider !== 'Google' && userState.provider !== 'TikTok') {
+    if (localStorage.getItem('hihuLoggedOut') === '1' || !userState.authUid) {
       userState.isLoggedIn = false;
       saveUserState(false);
     }
