@@ -968,7 +968,11 @@
         </div>
       </div>
 
-      <button onclick="closeResultModal()"
+      <button id="btn-play-again" onclick="playAgainFromResult()"
+        class="w-full py-3.5 rounded-2xl bg-cream-coral text-white font-display font-bold text-sm hover:opacity-95 transition mb-2">
+        Main Lagi
+      </button>
+      <button id="btn-result-menu" onclick="closeResultModal()"
         class="w-full py-3.5 rounded-2xl bg-cream-charcoal text-white font-display font-bold text-sm hover:opacity-95 transition">
         Kembali ke Menu Utama
       </button>
@@ -5436,6 +5440,7 @@
 
       const durationSec = (performance.now() - session.startTime) / 1000;
       const modeType = session.config.type;
+      lastMatchConfig = { ...session.config };
       const peakMass = Math.floor(session.peakMass);
       const pelletsEaten = session.pelletsEaten;
       const kills = session.kills;
@@ -5564,7 +5569,7 @@
         modeType === 'private' ? 'Sesi Private Selesai' :
           reason === 'battle_royale_win' ? 'Juara Battle Royale! (Terakhir Bertahan)' :
             reason === 'battle_royale_rival_win' ? `Battle Royale Berakhir • Pemenang: ${session.battleRoyaleWinnerName || 'Rival'}` :
-              reason === 'eliminated' ? 'Sel Kamu Tereliminasi (3 Nyawa Habis)' :
+              reason === 'eliminated' ? (modeType === 'ranked' ? 'Sel Kamu Tereliminasi (3 Nyawa Habis)' : 'Sel Kamu Dimakan!') :
                 reason === 'timeup' ? 'Waktu 15 Menit Habis!' : 'Keluar dari Arena';
       document.getElementById('result-subtitle').textContent = `${session.config.roomName} • Durasi ${Math.max(1, Math.floor(durationSec))}d`;
 
@@ -5606,6 +5611,16 @@
         rankBox.classList.add('hidden');
       }
 
+      // Ranked: nyawa habis -> kembali ke menu. Publik/Private: tawarkan Main Lagi.
+      const againBtn = document.getElementById('btn-play-again');
+      if (againBtn) againBtn.style.display = modeType === 'ranked' ? 'none' : 'block';
+      const menuBtn = document.getElementById('btn-result-menu');
+      if (menuBtn) {
+        menuBtn.className = modeType === 'ranked'
+          ? 'w-full py-3.5 rounded-2xl bg-cream-charcoal text-white font-display font-bold text-sm hover:opacity-95 transition'
+          : 'w-full py-3 rounded-2xl bg-cream-soft border border-cream-border text-cream-charcoal font-display font-bold text-sm hover:bg-cream-border/60 transition';
+      }
+
       session = null;
       switchView('view-lobby');
       refreshLobbyUI();
@@ -5618,6 +5633,30 @@
       } else if (leveledUp) {
         showRankEventBanner(`LEVEL UP! Sekarang Level ${userState.level}`, 'level');
       }
+    }
+
+    let lastMatchConfig = null;
+
+    function playAgainFromResult() {
+      const cfg = lastMatchConfig;
+      closeModal('modal-result');
+      if (!cfg || cfg.type === 'ranked') {
+        switchView('view-lobby');
+        refreshLobbyUI();
+        return;
+      }
+      if (cfg.type === 'public') {
+        const room = PUBLIC_ROOMS.find(r => r.id === cfg.roomId);
+        if (room) { joinPublicRoom(room); return; }
+        handlePlayButton();
+        return;
+      }
+      // private: ulangi room yang sama dengan bot baru
+      const botNames = generateArenaNameBatch(safeNumber(cfg.rivalCount, 0), new Set([userState.name]));
+      startGameSession({
+        ...cfg,
+        customRoster: botNames.map(n => ({ name: n, isInvitedFriend: false }))
+      });
     }
 
     function closeResultModal() {
