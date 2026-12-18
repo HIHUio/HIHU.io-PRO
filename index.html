@@ -19,11 +19,8 @@
               lavender: '#9B8EC7', sky: '#7CC6FE', gold: '#F2CC8F', rose: '#E58C9E'
             }
           },
-          backdropBlur: { xs: '2px' },
-          spacing: { 22: '5.5rem' },
           fontFamily: { sans: ['Inter', 'sans-serif'], display: ['Plus Jakarta Sans', 'sans-serif'] },
           boxShadow: {
-            xs: '0 1px 2px 0 rgba(74, 66, 56, 0.06)',
             soft: '0 10px 30px -10px rgba(74, 66, 56, 0.08)',
             pill: '0 4px 14px rgba(74, 66, 56, 0.07)'
           }
@@ -32,201 +29,143 @@
     };
   </script>
   <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
-    input, textarea { -webkit-user-select: text; user-select: text; }
-    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background-color: #FAF6F0; color: #4A4238; font-family: 'Inter', sans-serif; }
-    h1, h2, h3, h4, p, span, div, button, label, strong { overflow-wrap: anywhere; word-break: break-word; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    input, textarea { user-select: text; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #FAF6F0; color: #4A4238; font-family: 'Inter', sans-serif; }
     .no-wrap-badge { white-space: nowrap; flex-shrink: 0; }
-    .action-btn { transition: transform 0.08s ease, box-shadow 0.15s ease; touch-action: none; }
-    .action-btn:active, .action-btn.pressed { transform: scale(0.91); }
     #joystick-zone, #game-canvas { touch-action: none; }
-    #joystick-zone { position: fixed; left: max(18px, env(safe-area-inset-left, 18px)); bottom: max(24px, env(safe-area-inset-bottom, 24px)); width: clamp(112px, 20vw, 132px); height: clamp(112px, 20vw, 132px); display: flex; align-items: center; justify-content: center; }
-    #joystick-inner-ring { position: absolute; width: 62%; height: 62%; border-radius: 9999px; border: 1px dashed rgba(74, 66, 56, 0.24); pointer-events: none; }
-    #joystick-knob { width: 44px; height: 44px; will-change: transform; transform: translate3d(0px, 0px, 0); }
-    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-    @keyframes rankBannerPop {
-      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.92); }
-      15%, 85% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -12px) scale(0.96); }
-    }
+    #joystick-zone { position: fixed; left: 18px; bottom: 24px; width: 120px; height: 120px; display: flex; align-items: center; justify-content: center; }
+    #joystick-knob { width: 44px; height: 44px; will-change: transform; transform: translate3d(0,0,0); }
+    @keyframes floatSlow { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
     .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
-    .rank-transition-banner { animation: rankBannerPop 2.8s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
   </style>
 </head>
-<body class="bg-cream-bg text-cream-charcoal antialiased selection:bg-cream-coral/30">
+<body class="bg-cream-bg text-cream-charcoal antialiased">
   <canvas id="ambient-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
-  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[80] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
-  <div id="rank-event-banner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[85] pointer-events-none px-5 py-2.5 rounded-2xl shadow-xl border font-display font-extrabold text-xs sm:text-sm tracking-wide text-center max-w-[90vw]"></div>
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[90] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
 
   <!-- LOGIN -->
-  <section id="view-login" class="relative z-10 w-full h-full flex items-center justify-center p-4 overflow-y-auto">
-    <div class="w-full max-w-md bg-cream-card/95 backdrop-blur-md border border-cream-border rounded-3xl p-6 sm:p-8 shadow-soft">
+  <section id="view-login" class="relative z-20 w-full h-full flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-cream-card/95 border border-cream-border rounded-3xl p-6 sm:p-8 shadow-soft">
       <div class="flex flex-col items-center text-center mb-6">
-        <div class="animate-float w-16 h-16 rounded-3xl bg-gradient-to-br from-cream-coral via-cream-gold to-cream-sage p-1 shadow-md mb-3 shrink-0">
+        <div class="animate-float w-16 h-16 rounded-3xl bg-gradient-to-br from-cream-coral via-cream-gold to-cream-sage p-1 shadow-md mb-3">
           <div class="w-full h-full rounded-[20px] bg-cream-card flex items-center justify-center">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cream-coral to-cream-lavender shadow-inner"></div>
+            <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-cream-coral to-cream-lavender"></div>
           </div>
         </div>
-        <h1 class="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">HIHU.io PRO</h1>
-        <p class="text-xs sm:text-sm text-cream-muted mt-1">Arena Sel Minimalis • 100% Firebase Realtime</p>
+        <h1 class="font-display font-extrabold text-2xl sm:text-3xl">HIHU.io PRO</h1>
+        <p class="text-xs sm:text-sm text-cream-muted mt-1">100% Firebase Realtime • Tanpa Penyimpanan Lokal</p>
       </div>
-
       <div class="space-y-2.5">
         <div>
-          <label for="login-nickname" class="block text-xs font-semibold text-cream-muted mb-1.5 ml-1">Nama Panggilan <span class="font-normal">(khusus Guest)</span></label>
-          <input id="login-nickname" type="text" maxlength="16" minlength="2" placeholder="Nama sel Guest (2–16 karakter)..."
-            class="w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-medium focus:outline-none focus:border-cream-coral transition" />
+          <label for="login-nickname" class="block text-xs font-semibold text-cream-muted mb-1.5 ml-1">Nama Panggilan (Guest)</label>
+          <input id="login-nickname" type="text" maxlength="16" placeholder="Nama sel Guest (2–16 karakter)..."
+            class="w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-medium focus:outline-none focus:border-cream-coral" />
         </div>
-        <button onclick="handleLogin('Guest')" class="w-full py-3.5 px-4 rounded-2xl bg-cream-charcoal text-white font-semibold text-sm hover:opacity-95 transition">
+        <button type="button" onclick="handleLogin('Guest')" class="w-full py-3.5 px-4 rounded-2xl bg-cream-charcoal text-white font-semibold text-sm hover:opacity-95 transition cursor-pointer">
           Masuk sebagai Guest (Online)
         </button>
-        <div class="flex items-center gap-2 py-1">
-          <span class="flex-1 h-px bg-cream-border"></span>
-          <span class="text-[11px] text-cream-muted font-semibold">akun terverifikasi</span>
-          <span class="flex-1 h-px bg-cream-border"></span>
-        </div>
-        <button onclick="handleLogin('Google')" class="w-full py-3.5 px-4 rounded-2xl bg-cream-card border border-cream-border font-semibold text-sm hover:bg-cream-soft/70 transition">
+        <button type="button" onclick="handleLogin('Google')" class="w-full py-3.5 px-4 rounded-2xl bg-cream-card border border-cream-border font-semibold text-sm hover:bg-cream-soft transition cursor-pointer">
           Lanjutkan dengan Google
         </button>
         <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-          <button onclick="handleLogin('TikTok')" class="py-3 px-3 rounded-2xl bg-cream-soft/90 border border-cream-border font-semibold text-sm hover:bg-cream-soft transition">TikTok</button>
-          <button onclick="handleLogin('Discord')" class="py-3 px-3 rounded-2xl bg-[#9B8EC7]/20 border border-[#9B8EC7]/40 font-semibold text-sm hover:bg-[#9B8EC7]/30 transition">Discord</button>
+          <button type="button" onclick="handleLogin('TikTok')" class="py-3 px-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-sm cursor-pointer">TikTok</button>
+          <button type="button" onclick="handleLogin('Discord')" class="py-3 px-3 rounded-2xl bg-cream-lavender/20 border border-cream-lavender/40 font-semibold text-sm cursor-pointer">Discord</button>
         </div>
       </div>
     </div>
   </section>
 
   <!-- LOBBY -->
-  <section id="view-lobby" style="display:none;" class="relative z-10 w-full h-full overflow-y-auto p-3 sm:p-6">
+  <section id="view-lobby" style="display:none;" class="relative z-20 w-full h-full overflow-y-auto p-3 sm:p-6">
     <div class="max-w-6xl mx-auto flex flex-col gap-4 pb-10">
-      <header class="bg-cream-card/95 backdrop-blur-md border border-cream-border rounded-3xl px-4 sm:px-6 py-3.5 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+      <header class="bg-cream-card/95 border border-cream-border rounded-3xl px-4 sm:px-6 py-3.5 shadow-soft flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cream-coral to-cream-gold flex items-center justify-center text-white font-display font-extrabold">C</div>
           <span class="font-display font-extrabold text-lg">HIHU.io PRO</span>
           <span id="lobby-auth-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-cream-soft text-cream-muted no-wrap-badge">Guest</span>
           <span id="firebase-status-badge" class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-cream-gold/35 text-cream-charcoal no-wrap-badge">Connecting...</span>
         </div>
-        <div class="grid grid-cols-2 gap-2.5 flex-1 max-w-xl">
-          <div class="bg-cream-bg border border-cream-border/80 rounded-2xl px-3 py-1.5">
-            <div class="flex justify-between text-[10px] font-bold mb-1">
-              <span class="text-cream-sage">Level <span id="hdr-level">1</span>/1000</span>
-              <span class="text-cream-muted"><span id="hdr-xp">0</span>/<span id="hdr-xp-next">110</span> XP</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-cream-soft overflow-hidden"><div id="hdr-xp-bar" class="h-full bg-cream-sage rounded-full" style="width:4%"></div></div>
-          </div>
-          <div class="bg-cream-bg border border-cream-border/80 rounded-2xl px-3 py-1.5">
-            <div class="flex justify-between text-[10px] font-bold mb-1">
-              <span id="hdr-rank-tier" class="text-cream-lavender truncate">Wood III</span>
-              <span class="text-cream-muted"><span id="hdr-rank-rp">0</span> RXP</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-cream-soft overflow-hidden"><div id="hdr-rank-bar" class="h-full bg-cream-lavender rounded-full" style="width:4%"></div></div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button onclick="toggleFullscreenLandscape()" class="px-3 py-2 rounded-2xl bg-cream-soft border border-cream-border text-xs font-bold no-wrap-badge">
-            <span id="fs-label-desktop">Fullscreen • Landscape</span>
-          </button>
+        <div class="flex items-center gap-2">
           <div class="flex items-center gap-1.5 bg-cream-soft border border-cream-border px-3.5 py-1.5 rounded-2xl no-wrap-badge">
             <span class="w-5 h-5 rounded-full bg-cream-gold text-xs font-extrabold flex items-center justify-center">¢</span>
             <span id="lobby-coins" class="font-bold text-sm">300</span>
           </div>
-          <button onclick="logoutAccount()" class="px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-semibold no-wrap-badge">Logout</button>
+          <button type="button" onclick="logoutAccount()" class="px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs font-semibold cursor-pointer">Logout</button>
         </div>
       </header>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <div class="lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-4">
-          <div class="flex items-center gap-3.5">
-            <button onclick="openModal('modal-skins')" class="relative rounded-full p-1 border-2 border-cream-coral/70 shrink-0">
-              <canvas id="profile-skin-canvas" width="76" height="76" class="w-[72px] h-[72px] rounded-full block"></canvas>
-              <span id="profile-rank-emblem" class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 text-[9px] font-extrabold px-2 py-0.5 rounded-full shadow no-wrap-badge bg-cream-charcoal text-white">Wood III</span>
-            </button>
+        <div class="lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-3">
+          <div class="flex items-center gap-3">
+            <canvas id="profile-skin-canvas" width="76" height="76" class="w-[68px] h-[68px] rounded-full border-2 border-cream-coral/70 shrink-0"></canvas>
             <div class="min-w-0 flex-1">
               <div class="flex items-center gap-1.5">
                 <h2 id="profile-name" class="font-display font-bold text-lg truncate">Pemain</h2>
-                <button onclick="openEditNameModal()" class="text-[11px] px-2 py-0.5 rounded-lg bg-cream-soft font-bold">Ubah</button>
+                <button type="button" onclick="openEditNameModal()" class="text-[11px] px-2 py-0.5 rounded-lg bg-cream-soft font-bold cursor-pointer">Ubah</button>
               </div>
-              <div class="text-xs text-cream-muted mt-1">UID: <strong id="profile-uid" class="font-mono text-cream-charcoal">-</strong></div>
-              <div class="mt-2">
-                <div class="flex justify-between text-[11px] font-semibold mb-1">
-                  <span class="text-cream-sage">Level <span id="profile-level">1</span>/1000</span>
-                  <span class="text-cream-muted"><span id="profile-xp">0</span>/<span id="profile-xp-next">110</span> XP</span>
-                </div>
-                <div class="w-full h-2 rounded-full bg-cream-soft overflow-hidden"><div id="profile-xp-bar" class="h-full bg-cream-sage rounded-full" style="width:4%"></div></div>
+              <div class="text-xs text-cream-muted mt-0.5">Lv. <strong id="profile-level">1</strong>/1000 • <span id="hdr-rank-tier">Wood III</span></div>
+              <div class="w-full h-2 rounded-full bg-cream-soft overflow-hidden mt-2">
+                <div id="profile-xp-bar" class="h-full bg-cream-sage rounded-full" style="width:4%"></div>
               </div>
             </div>
           </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div class="bg-cream-bg border border-cream-border/80 rounded-2xl p-3"><div class="text-[10px] font-semibold text-cream-muted uppercase">Jumlah Match</div><div id="stat-matches" class="font-display font-extrabold text-xl">0</div></div>
-            <div class="bg-cream-bg border border-cream-border/80 rounded-2xl p-3"><div class="text-[10px] font-semibold text-cream-muted uppercase">Top Massa</div><div id="stat-top-mass" class="font-display font-extrabold text-xl text-cream-coral">0</div></div>
-            <div class="bg-cream-bg border border-cream-border/80 rounded-2xl p-3"><div class="text-[10px] font-semibold text-cream-muted uppercase">Rank & Puncak</div><div id="stat-top-rank" class="font-display font-extrabold text-sm text-cream-lavender mt-1 truncate">Wood III</div><div class="text-[11px] text-cream-muted"><span id="stat-rank-pts">0</span> RXP • Peak: <span id="stat-peak-rank">Wood III</span></div></div>
-            <div class="bg-cream-bg border border-cream-border/80 rounded-2xl p-3"><div class="text-[10px] font-semibold text-cream-muted uppercase">Top Level</div><div id="stat-top-level" class="font-display font-extrabold text-xl text-cream-sage">Lv. 1</div></div>
-          </div>
-        </div>
-
-        <div class="lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft flex flex-col gap-4">
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-bold uppercase tracking-wider text-cream-muted">Pilihan Arena</span>
-            <span id="selected-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-sage/20 no-wrap-badge">Public • Auto Room</span>
-          </div>
-          <div class="space-y-2.5">
-            <button onclick="selectQuickMode('public')" id="btn-mode-public" class="w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm">Arena Public (Auto Room)</button>
-            <button onclick="selectQuickMode('ranked')" id="btn-mode-ranked" class="w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm">Ranked Battle Royale (15 Menit)</button>
-          </div>
-          <button onclick="handlePlayButton()" style="background-color:#E8996B" class="w-full py-4 rounded-2xl text-white font-display font-extrabold text-lg shadow-lg hover:brightness-105 transition">PLAY</button>
-          <div class="grid grid-cols-2 gap-2.5">
-            <button onclick="openModal('modal-skins')" class="py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs sm:text-sm">Skin Shop (70)</button>
-            <button onclick="openModal('modal-rooms')" class="py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs sm:text-sm">Panel Room</button>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-cream-bg border border-cream-border rounded-2xl p-3"><div class="text-[10px] font-bold text-cream-muted uppercase">Match</div><div id="stat-matches" class="font-display font-extrabold text-xl">0</div></div>
+            <div class="bg-cream-bg border border-cream-border rounded-2xl p-3"><div class="text-[10px] font-bold text-cream-muted uppercase">Top Massa</div><div id="stat-top-mass" class="font-display font-extrabold text-xl text-cream-coral">0</div></div>
+            <div class="bg-cream-bg border border-cream-border rounded-2xl p-3"><div class="text-[10px] font-bold text-cream-muted uppercase">Rank XP</div><div id="stat-rank-pts" class="font-display font-extrabold text-lg text-cream-lavender">0</div></div>
+            <div class="bg-cream-bg border border-cream-border rounded-2xl p-3"><div class="text-[10px] font-bold text-cream-muted uppercase">Top Level</div><div id="stat-top-level" class="font-display font-extrabold text-lg text-cream-sage">Lv. 1</div></div>
           </div>
         </div>
 
         <div class="lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <h3 class="font-display font-bold text-base">Papan Peringkat</h3>
-            <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-cream-sage/20 text-cream-charcoal no-wrap-badge">Firebase Live</span>
+            <span class="text-xs font-bold uppercase text-cream-muted">Pilihan Arena</span>
+            <span id="selected-mode-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-cream-sage/20">Public • Auto Room</span>
           </div>
-          <div class="grid grid-cols-3 gap-1.5 bg-cream-bg p-1 rounded-2xl border border-cream-border">
-            <button onclick="switchLeaderboardTab('rank')" id="lb-tab-rank" class="py-2 rounded-xl text-xs font-bold bg-cream-card">Top Rank</button>
-            <button onclick="switchLeaderboardTab('level')" id="lb-tab-level" class="py-2 rounded-xl text-xs font-semibold text-cream-muted">Top Level</button>
-            <button onclick="switchLeaderboardTab('mass')" id="lb-tab-mass" class="py-2 rounded-xl text-xs font-semibold text-cream-muted">Top Massa</button>
+          <button type="button" onclick="selectQuickMode('public')" class="w-full text-left p-3.5 rounded-2xl border-2 border-cream-coral bg-cream-coral/10 font-display font-bold text-sm cursor-pointer">Arena Publik Realtime</button>
+          <button type="button" onclick="selectQuickMode('ranked')" class="w-full text-left p-3.5 rounded-2xl border border-cream-border bg-cream-bg font-display font-bold text-sm cursor-pointer">Ranked Battle Royale</button>
+          <button type="button" onclick="handlePlayButton()" style="background:#E8996B" class="w-full py-4 rounded-2xl text-white font-display font-extrabold text-lg shadow-lg cursor-pointer">PLAY</button>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="openModal('modal-skins')" class="py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs cursor-pointer">Skin Shop (70)</button>
+            <button type="button" onclick="openModal('modal-rooms')" class="py-3 rounded-2xl bg-cream-soft border border-cream-border font-semibold text-xs cursor-pointer">Panel Room</button>
           </div>
-          <div id="leaderboard-list" class="space-y-2 max-h-[290px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="lg:col-span-4 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft space-y-3">
+          <h3 class="font-display font-bold text-base">Papan Peringkat Realtime</h3>
+          <div class="grid grid-cols-3 gap-1 bg-cream-bg p-1 rounded-2xl border border-cream-border">
+            <button type="button" onclick="switchLeaderboardTab('rank')" id="lb-tab-rank" class="py-2 rounded-xl text-xs font-bold bg-cream-card cursor-pointer">Top Rank</button>
+            <button type="button" onclick="switchLeaderboardTab('level')" id="lb-tab-level" class="py-2 rounded-xl text-xs font-semibold text-cream-muted cursor-pointer">Top Level</button>
+            <button type="button" onclick="switchLeaderboardTab('mass')" id="lb-tab-mass" class="py-2 rounded-xl text-xs font-semibold text-cream-muted cursor-pointer">Top Massa</button>
+          </div>
+          <div id="leaderboard-list" class="space-y-2 max-h-[260px] overflow-y-auto"></div>
         </div>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-6 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
           <div class="flex items-center justify-between mb-3">
-            <h3 class="font-display font-bold text-base">Daftar Room (Publik & Private)</h3>
-            <button onclick="openModal('modal-rooms')" class="px-3 py-1.5 rounded-xl bg-cream-sage/20 text-xs font-bold">+ Room</button>
+            <h3 class="font-display font-bold text-base">Room Realtime</h3>
+            <button type="button" onclick="openModal('modal-rooms')" class="px-3 py-1.5 rounded-xl bg-cream-sage/20 text-xs font-bold cursor-pointer">+ Buat Room</button>
           </div>
           <div id="lobby-quick-rooms" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
         </div>
         <div class="lg:col-span-6 bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-display font-bold text-base">Skin Shop (70 Koleksi)</h3>
-            <button onclick="openModal('modal-skins')" class="px-3 py-1.5 rounded-xl bg-cream-coral/20 text-xs font-bold">Buka Semua</button>
+          <h3 class="font-display font-bold text-base mb-3">Friendlist Realtime</h3>
+          <div class="flex gap-2 mb-3">
+            <input id="add-friend-input" type="text" maxlength="20" placeholder="Nama pemain..." class="flex-1 px-3.5 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs" />
+            <button type="button" onclick="handleAddFriend()" class="px-4 py-2 rounded-2xl bg-cream-charcoal text-white text-xs font-bold cursor-pointer">Add Friend</button>
           </div>
-          <div id="lobby-quick-skins" class="grid grid-cols-4 gap-2.5"></div>
-        </div>
-      </div>
-
-      <div class="bg-cream-card/95 border border-cream-border rounded-3xl p-5 shadow-soft">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-display font-bold text-base">Friendlist <span id="friendlist-count-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-cream-sage/20 ml-1">0 Teman</span></h3>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2 mb-4">
-          <input id="add-friend-input" type="text" maxlength="20" placeholder="Masukkan nama atau UID teman..." class="flex-1 px-4 py-2.5 rounded-2xl bg-cream-bg border border-cream-border text-xs sm:text-sm" />
-          <button onclick="handleAddFriend()" class="px-4 py-2.5 rounded-2xl bg-cream-charcoal text-white font-bold text-xs sm:text-sm">Add Friend</button>
-        </div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-5 bg-cream-bg border border-cream-border/80 rounded-2xl p-3.5">
-            <div class="text-xs font-bold uppercase text-cream-muted mb-2">Permintaan Masuk (<span id="friend-requests-count">0</span>)</div>
-            <div id="friend-requests-list" class="space-y-2 max-h-52 overflow-y-auto"></div>
-          </div>
-          <div class="lg:col-span-7 bg-cream-bg border border-cream-border/80 rounded-2xl p-3.5">
-            <div class="text-xs font-bold uppercase text-cream-muted mb-2">Daftar Teman</div>
-            <div id="friends-active-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-52 overflow-y-auto"></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-cream-bg border border-cream-border rounded-2xl p-3">
+              <div class="text-[10px] font-bold uppercase text-cream-muted mb-2">Permintaan (<span id="friend-requests-count">0</span>)</div>
+              <div id="friend-requests-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+            </div>
+            <div class="bg-cream-bg border border-cream-border rounded-2xl p-3">
+              <div class="text-[10px] font-bold uppercase text-cream-muted mb-2">Teman (<span id="friendlist-count-badge">0</span>)</div>
+              <div id="friends-active-list" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -236,66 +175,37 @@
   <!-- MODALS -->
   <div id="modal-edit-name" class="fixed inset-0 z-50 bg-cream-charcoal/45 hidden items-center justify-center p-4">
     <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-sm p-6 shadow-2xl">
-      <h3 class="font-display font-extrabold text-lg">Ubah Nama Panggilan</h3>
-      <input id="edit-name-input" type="text" maxlength="16" class="mt-4 w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-semibold" />
-      <div class="grid grid-cols-2 gap-2.5 mt-4">
-        <button onclick="closeModal('modal-edit-name')" class="py-2.5 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
-        <button onclick="saveEditedName()" class="py-2.5 rounded-2xl bg-cream-charcoal text-white font-bold text-xs">Simpan</button>
+      <h3 class="font-display font-extrabold text-lg">Ubah Nama</h3>
+      <input id="edit-name-input" type="text" maxlength="16" class="mt-3 w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-semibold" />
+      <div class="grid grid-cols-2 gap-2 mt-4">
+        <button type="button" onclick="closeModal('modal-edit-name')" class="py-2.5 rounded-2xl bg-cream-soft font-bold text-xs cursor-pointer">Batal</button>
+        <button type="button" onclick="saveEditedName()" class="py-2.5 rounded-2xl bg-cream-charcoal text-white font-bold text-xs cursor-pointer">Simpan</button>
       </div>
     </div>
   </div>
 
-  <div id="modal-private-password" class="fixed inset-0 z-50 bg-cream-charcoal/50 hidden items-center justify-center p-4">
-    <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-sm p-6 shadow-2xl">
-      <h3 id="pw-modal-title" class="font-display font-extrabold text-base">Room Private</h3>
-      <input id="pw-join-input" type="password" maxlength="24" placeholder="Ketik password room..." class="mt-3 w-full px-4 py-3 rounded-2xl bg-cream-bg border border-cream-border text-sm font-semibold" />
-      <p id="pw-join-error" class="hidden text-[11px] font-bold text-cream-coral mt-1.5">Password salah!</p>
-      <div class="grid grid-cols-2 gap-2.5 mt-4">
-        <button onclick="closeModal('modal-private-password')" class="py-2.5 rounded-2xl bg-cream-soft font-bold text-xs">Batal</button>
-        <button onclick="confirmPrivateRoomPassword()" class="py-2.5 rounded-2xl bg-cream-lavender text-white font-bold text-xs">Masuk Room</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="modal-skins" class="fixed inset-0 z-40 bg-cream-charcoal/45 hidden items-center justify-center p-3 sm:p-6">
+  <div id="modal-skins" class="fixed inset-0 z-50 bg-cream-charcoal/45 hidden items-center justify-center p-3 sm:p-6">
     <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-4xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-cream-border flex items-center justify-between bg-cream-bg/70">
+      <div class="px-5 py-4 border-b border-cream-border flex items-center justify-between">
         <h3 class="font-display font-extrabold text-lg">Skin Shop (70 Skin)</h3>
-        <button onclick="closeModal('modal-skins')" class="px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
-      </div>
-      <div class="px-5 py-3 border-b border-cream-border flex gap-2 overflow-x-auto">
-        <button onclick="filterSkins('all')" id="skin-cat-all" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cream-charcoal text-white shrink-0">Semua (70)</button>
-        <button onclick="filterSkins('free')" id="skin-cat-free" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-soft shrink-0">Gratis (4)</button>
-        <button onclick="filterSkins('premium')" id="skin-cat-premium" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-soft shrink-0">Premium (6)</button>
-        <button onclick="filterSkins('level')" id="skin-cat-level" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-cream-soft shrink-0">Level (60)</button>
+        <button type="button" onclick="closeModal('modal-skins')" class="px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold cursor-pointer">Tutup</button>
       </div>
       <div id="skins-grid" class="flex-1 p-5 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-3 bg-cream-bg/50"></div>
     </div>
   </div>
 
-  <div id="modal-rooms" class="fixed inset-0 z-40 bg-cream-charcoal/45 hidden items-center justify-center p-3 sm:p-6">
-    <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-cream-border flex items-center justify-between bg-cream-bg/70">
-        <h3 class="font-display font-extrabold text-lg">Panel Room</h3>
-        <button onclick="closeModal('modal-rooms')" class="px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold">Tutup</button>
+  <div id="modal-rooms" class="fixed inset-0 z-50 bg-cream-charcoal/45 hidden items-center justify-center p-3 sm:p-6">
+    <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-cream-border flex items-center justify-between">
+        <h3 class="font-display font-extrabold text-lg">Panel Room Realtime</h3>
+        <button type="button" onclick="closeModal('modal-rooms')" class="px-3 py-1.5 rounded-xl bg-cream-soft text-xs font-bold cursor-pointer">Tutup</button>
       </div>
       <div class="p-5 overflow-y-auto space-y-5">
         <div id="public-rooms-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t border-cream-border">
-          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2.5">
-            <h4 class="font-display font-bold text-sm">Buat Room Publik</h4>
-            <input id="custom-public-name" type="text" maxlength="20" placeholder="Nama Room" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
-            <select id="custom-public-cap" class="w-full px-2 py-2 rounded-xl bg-cream-card border border-cream-border text-xs">
-              <option value="16">16 Slot</option><option value="24" selected>24 Slot</option><option value="30">30 Slot</option>
-            </select>
-            <button onclick="createPublicRoom()" class="w-full py-2.5 rounded-xl bg-cream-sage text-white font-bold text-xs">Buat & Masuk Public</button>
-          </div>
-          <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2.5">
-            <h4 class="font-display font-bold text-sm">Buat Room Private</h4>
-            <input id="private-room-name-input" type="text" maxlength="22" placeholder="Nama Room Private" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
-            <input id="private-password-input" type="password" maxlength="20" placeholder="Min. 3 karakter" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
-            <button onclick="createPrivateRoomAndJoin()" class="w-full py-2.5 rounded-xl bg-cream-lavender text-white font-bold text-xs">Buat & Masuk Private</button>
-          </div>
+        <div class="bg-cream-bg border border-cream-border rounded-2xl p-4 space-y-2.5">
+          <h4 class="font-display font-bold text-sm">Buat Room Publik</h4>
+          <input id="custom-public-name" type="text" maxlength="20" placeholder="Nama Room" class="w-full px-3 py-2 rounded-xl bg-cream-card border border-cream-border text-xs" />
+          <button type="button" onclick="createPublicRoom()" class="w-full py-2.5 rounded-xl bg-cream-sage text-white font-bold text-xs cursor-pointer">Buat & Masuk</button>
         </div>
       </div>
     </div>
@@ -303,14 +213,13 @@
 
   <div id="modal-result" class="fixed inset-0 z-50 bg-cream-charcoal/55 hidden items-center justify-center p-4">
     <div class="bg-cream-card border border-cream-border rounded-3xl w-full max-w-md p-6 shadow-2xl text-center">
-      <h3 id="result-title" class="font-display font-extrabold text-xl">Pertandingan Selesai</h3>
-      <p id="result-subtitle" class="text-xs text-cream-muted mt-1"></p>
+      <h3 class="font-display font-extrabold text-xl">Sesi Selesai</h3>
       <div class="grid grid-cols-3 gap-2 my-4">
-        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">Massa Puncak</div><div id="res-mass" class="font-extrabold text-base">0</div></div>
+        <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">Massa</div><div id="res-mass" class="font-extrabold text-base">0</div></div>
         <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">Coin</div><div id="res-coins" class="font-extrabold text-base text-cream-coral">+0</div></div>
         <div class="bg-cream-bg border border-cream-border rounded-2xl p-2.5"><div class="text-[10px] text-cream-muted">XP</div><div id="res-xp" class="font-extrabold text-base text-cream-sage">+0</div></div>
       </div>
-      <button onclick="closeResultModal()" class="w-full py-3.5 rounded-2xl bg-cream-charcoal text-white font-display font-bold text-sm">Kembali ke Menu Utama</button>
+      <button type="button" onclick="closeModal('modal-result')" class="w-full py-3.5 rounded-2xl bg-cream-charcoal text-white font-display font-bold text-sm cursor-pointer">Kembali ke Menu</button>
     </div>
   </div>
 
@@ -320,31 +229,25 @@
     <div class="fixed top-3 left-3 z-20 bg-cream-card/95 border border-cream-border rounded-2xl px-3.5 py-2 shadow-pill flex items-center gap-3">
       <div><div class="text-[9px] font-bold uppercase text-cream-muted">Massa</div><div id="hud-mass" class="font-display font-extrabold text-lg">35</div></div>
       <div class="h-7 w-px bg-cream-border"></div>
-      <div><div id="hud-room-name" class="text-xs font-bold">Arena</div><div id="hud-anomaly-badge" class="text-[10px] font-bold text-cream-lavender">White Hole • 30d</div></div>
-      <button onclick="exitCurrentMatch()" class="ml-1 px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-xs font-bold">Keluar</button>
+      <div id="hud-room-name" class="text-xs font-bold">Arena</div>
+      <button type="button" onclick="exitCurrentMatch()" class="ml-2 px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-xs font-bold cursor-pointer">Keluar</button>
     </div>
-    <div class="fixed top-3 right-3 z-20 flex flex-col items-end gap-2">
-      <div class="bg-cream-card/95 border border-cream-border rounded-2xl p-2.5 shadow-pill w-44 hidden sm:block">
-        <div class="text-[10px] font-bold uppercase text-cream-muted mb-1">Peringkat Arena</div>
-        <div id="hud-live-lb" class="space-y-1 text-[11px]"></div>
-      </div>
-      <div class="bg-cream-card/95 border border-cream-border rounded-2xl p-1.5 shadow-pill">
-        <canvas id="minimap-canvas" width="92" height="92" class="w-20 h-20 rounded-xl block"></canvas>
-      </div>
+    <div class="fixed top-3 right-3 z-20 bg-cream-card/95 border border-cream-border rounded-2xl p-2.5 shadow-pill w-44 hidden sm:block">
+      <div class="text-[10px] font-bold uppercase text-cream-muted mb-1">Peringkat Arena</div>
+      <div id="hud-live-lb" class="space-y-1 text-[11px]"></div>
     </div>
     <div id="joystick-zone" class="z-20 rounded-full bg-cream-card/75 border-2 border-cream-border shadow-soft">
-      <div id="joystick-inner-ring"></div>
       <div id="joystick-knob" class="rounded-full bg-cream-charcoal border-2 border-white/85 pointer-events-none"></div>
     </div>
     <div class="fixed right-4 bottom-5 z-20 flex items-end gap-2.5">
-      <button id="btn-ctrl-eject" style="width:56px;height:56px" class="action-btn rounded-full bg-cream-card/95 border-2 border-cream-sage font-extrabold text-[9px] shadow-soft">EJECT</button>
-      <button id="btn-ctrl-split" style="width:68px;height:68px;background:#E8996B" class="action-btn rounded-full text-white border-2 border-white font-extrabold text-[10px] shadow-lg">SPLIT</button>
+      <button type="button" id="btn-ctrl-eject" style="width:56px;height:56px" class="rounded-full bg-cream-card/95 border-2 border-cream-sage font-extrabold text-[10px] shadow-soft cursor-pointer">EJECT</button>
+      <button type="button" id="btn-ctrl-split" style="width:68px;height:68px;background:#E8996B" class="rounded-full text-white border-2 border-white font-extrabold text-[11px] shadow-lg cursor-pointer">SPLIT</button>
     </div>
   </section>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getDatabase, ref, set, get, update, push, remove, onValue, onChildAdded, onDisconnect, query, orderByChild, equalTo, limitToLast } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 
     const firebaseConfig = {
@@ -361,7 +264,6 @@
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const auth = getAuth(app);
-    let pendingAuthProvider = '';
 
     window.fbRealtime = {
       ready: true, db, auth,
@@ -371,31 +273,21 @@
         return signInWithPopup(auth, provider);
       },
       signInGuest: () => signInAnonymously(auth),
-      signInTikTokToken: (token) => {
-        pendingAuthProvider = 'TikTok';
-        return signInWithCustomToken(auth, token).finally(() => setTimeout(() => { pendingAuthProvider = ''; }, 1500));
-      },
       signOut: () => signOut(auth),
       fns: { ref, set, get, update, push, remove, onValue, onChildAdded, onDisconnect, query, orderByChild, equalTo, limitToLast }
     };
 
     onAuthStateChanged(auth, (account) => {
-      if (typeof window.onFirebaseAuthChanged === 'function') window.onFirebaseAuthChanged(account, pendingAuthProvider);
+      if (typeof window.onFirebaseAuthChanged === 'function') window.onFirebaseAuthChanged(account);
     });
     if (typeof window.onFirebaseModuleReady === 'function') window.onFirebaseModuleReady();
   </script>
 
   <script>
-    const WORLD_SIZE = 2800, FOOD_TARGET = 340, MAX_PLAYER_LEVEL = 1000;
+    const WORLD_SIZE = 2800, FOOD_TARGET = 320;
     const RANK_STEPS = [
-      { name: 'Wood III', min: 0, badgeBg: '#EDE0D4', badgeText: '#5C4033' },
-      { name: 'Wood II', min: 200, badgeBg: '#E6CCB2', badgeText: '#4A3222' },
-      { name: 'Wood I', min: 500, badgeBg: '#DDB892', badgeText: '#3A2416' },
-      { name: 'Stone III', min: 950, badgeBg: '#E5E3E0', badgeText: '#3E3A37' },
-      { name: 'Gold IV', min: 10900, badgeBg: '#FFF0C2', badgeText: '#5E4306' },
-      { name: 'Platinum IV', min: 35000, badgeBg: '#D9FAF9', badgeText: '#145353' },
-      { name: 'Diamond IV', min: 80000, badgeBg: '#D8EEFC', badgeText: '#144463' },
-      { name: 'Primordial', min: 140000, badgeBg: '#2E233A', badgeText: '#FFE5A3' }
+      { name: 'Wood III', min: 0 }, { name: 'Wood II', min: 200 }, { name: 'Wood I', min: 500 },
+      { name: 'Stone III', min: 950 }, { name: 'Gold I', min: 12000 }, { name: 'Primordial', min: 95000 }
     ];
     const SKINS_CATALOG = Array.from({ length: 70 }, (_, i) => {
       const palette = ['#F2CC8F', '#7FB69E', '#E8996B', '#9B8EC7', '#7CC6FE', '#E58C9E'];
@@ -416,39 +308,27 @@
     const getXpForNextLevel = (lvl) => Math.round(110 + (lvl - 1) * 42 + Math.pow(lvl, 1.35) * 6);
     function getRankInfo(rxp) {
       let idx = 0;
-      for (let i = RANK_STEPS.length - 1; i >= 0; i--) {
-        if (Number(rxp || 0) >= RANK_STEPS[i].min) { idx = i; break; }
-      }
-      const cur = RANK_STEPS[idx], next = RANK_STEPS[idx + 1];
-      const progress = next ? Math.min(100, Math.round(((Number(rxp || 0) - cur.min) / Math.max(1, next.min - cur.min)) * 100)) : 100;
-      return { index: idx, tier: cur.name, step: cur, progress };
+      for (let i = RANK_STEPS.length - 1; i >= 0; i--) if (Number(rxp || 0) >= RANK_STEPS[i].min) { idx = i; break; }
+      return { index: idx, tier: RANK_STEPS[idx].name };
     }
 
-    let userState = {
-      isLoggedIn: false, provider: 'Guest', authUid: '', uid: '', name: '',
-      coins: 300, xp: 0, level: 1, topLevel: 1, matches: 0, topMass: 0, rankPoints: 0, topRankPoints: 0,
-      selectedSkinId: 'free_1', ownedSkins: ['free_1', 'free_2', 'free_3', 'free_4'],
-      friends: [], friendRequests: []
-    };
-    let pendingGuestName = '';
-    let fbConnected = false, fbOffset = 0, fbUnsubs = [], fbRoomPresence = {}, fbRemotePlayers = {};
+    let userState = { isLoggedIn: false, provider: 'Guest', authUid: '', name: '', coins: 300, xp: 0, level: 1, topLevel: 1, matches: 0, topMass: 0, rankPoints: 0, selectedSkinId: 'free_1', ownedSkins: ['free_1','free_2','free_3','free_4'], friends: [], friendRequests: [] };
+    let pendingGuestName = '', fbConnected = false, fbUnsubs = [], fbRoomPresence = {}, fbRemotePlayers = {};
     let fbLbParts = { rankPoints: [], level: [], topMass: [] }, fbRemoteLeaderboard = [];
     let fbPresenceRoomId = '', fbPresenceUnsubs = [], fbPresenceSeq = 0, fbLastPushAt = 0;
-    let publicRooms = [], privateRooms = [], pendingPrivateRoom = null, activeModeType = 'public', activeSkinFilter = 'all', currentLbTab = 'rank';
+    let publicRooms = [], activeModeType = 'public', currentLbTab = 'rank';
     let gameActive = false, session = null, gameLoopId = null, lastFrameTime = 0;
     const isFbAuthed = () => { const fb = getFb(); return Boolean(fb && fb.auth && fb.auth.currentUser && userState.authUid && fb.auth.currentUser.uid === userState.authUid); };
 
     function showToast(msg, type = 'info') {
-      const wrap = document.getElementById('toast-container');
-      const div = document.createElement('div');
+      const wrap = document.getElementById('toast-container'), div = document.createElement('div');
       const cls = type === 'success' ? 'bg-cream-sage text-white' : type === 'warn' ? 'bg-cream-coral text-white' : 'bg-cream-charcoal text-white';
       div.className = `${cls} px-4 py-2.5 rounded-2xl shadow-lg text-xs font-semibold text-center`;
-      div.textContent = msg; wrap.appendChild(div); setTimeout(() => div.remove(), 2400);
+      div.textContent = msg; wrap.appendChild(div); setTimeout(() => div.remove(), 2600);
     }
     function setFirebaseStatusBadge(state) {
       const el = document.getElementById('firebase-status-badge');
-      if (!el) return;
-      el.textContent = state === 'online' ? '● Online' : state === 'connecting' ? 'Connecting...' : 'Offline';
+      if (el) el.textContent = state === 'online' ? '● Online' : state === 'connecting' ? 'Connecting...' : 'Offline';
     }
     function switchView(id) {
       ['view-login', 'view-lobby', 'view-game'].forEach(v => {
@@ -456,67 +336,45 @@
         if (el) el.style.display = v === id ? (id === 'view-login' ? 'flex' : 'block') : 'none';
       });
     }
-    function openModal(id) {
-      const el = document.getElementById(id);
-      if (!el) return; el.classList.remove('hidden'); el.classList.add('flex');
-      if (id === 'modal-skins') renderSkinsGrid();
-      if (id === 'modal-rooms') renderRoomsLists();
-    }
-    function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
-
-    async function hashRoomPassword(roomId, pw) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`hihu:${roomId}:${pw}`));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+    function openModal(id) { const el = document.getElementById(id); if (!el) return; el.classList.remove('hidden'); el.classList.add('flex'); if (id === 'modal-skins') renderSkinsGrid(); if (id === 'modal-rooms') renderRoomsLists(); }
+    function closeModal(id) { const el = document.getElementById(id); if (!el) return; el.classList.add('hidden'); el.classList.remove('flex'); }
 
     async function syncUserToFirebase() {
-      if (!isFbAuthed() || !fbConnected) return false;
+      if (!isFbAuthed()) return false;
       const fb = getFb(), me = userState.authUid, name = String(userState.name || 'Pemain').slice(0, 16);
-      const rInfo = getRankInfo(userState.rankPoints);
-      await fb.fns.update(fb.fns.ref(fb.db), {
-        [`users/${me}/authUid`]: me, [`users/${me}/uid`]: userState.uid, [`users/${me}/provider`]: userState.provider,
-        [`users/${me}/name`]: name, [`users/${me}/coins`]: Number(userState.coins || 0), [`users/${me}/xp`]: Number(userState.xp || 0),
-        [`users/${me}/level`]: Number(userState.level || 1), [`users/${me}/topLevel`]: Number(userState.topLevel || 1),
-        [`users/${me}/matches`]: Number(userState.matches || 0), [`users/${me}/topMass`]: Math.floor(Number(userState.topMass || 0)),
-        [`users/${me}/rankPoints`]: Number(userState.rankPoints || 0), [`users/${me}/topRankPoints`]: Number(userState.topRankPoints || 0),
-        [`users/${me}/selectedSkinId`]: userState.selectedSkinId || 'free_1', [`users/${me}/ownedSkins`]: userState.ownedSkins,
-        [`users/${me}/lastOnline`]: Date.now(),
-        [`publicDirectory/players/${me}`]: { authUid: me, uid: userState.uid, name, level: userState.level, rankTier: rInfo.tier, lastOnline: Date.now() },
-        [`leaderboard/${me}`]: { authUid: me, uid: userState.uid, name, rankPoints: userState.rankPoints, level: userState.level, topMass: Math.floor(userState.topMass || 0), updatedAt: Date.now() }
-      });
-      return true;
+      try {
+        await fb.fns.update(fb.fns.ref(fb.db), {
+          [`users/${me}/authUid`]: me, [`users/${me}/name`]: name, [`users/${me}/coins`]: Number(userState.coins || 0),
+          [`users/${me}/xp`]: Number(userState.xp || 0), [`users/${me}/level`]: Number(userState.level || 1),
+          [`users/${me}/topLevel`]: Number(userState.topLevel || 1), [`users/${me}/matches`]: Number(userState.matches || 0),
+          [`users/${me}/topMass`]: Math.floor(Number(userState.topMass || 0)), [`users/${me}/rankPoints`]: Number(userState.rankPoints || 0),
+          [`users/${me}/selectedSkinId`]: userState.selectedSkinId || 'free_1', [`users/${me}/ownedSkins`]: userState.ownedSkins,
+          [`publicDirectory/players/${me}`]: { authUid: me, name, level: userState.level, rankTier: getRankInfo(userState.rankPoints).tier, lastOnline: Date.now() },
+          [`leaderboard/${me}`]: { authUid: me, name, rankPoints: userState.rankPoints, level: userState.level, topMass: Math.floor(userState.topMass || 0), updatedAt: Date.now() }
+        });
+        return true;
+      } catch (err) { showToast(err?.message || 'Gagal simpan ke Firebase.', 'warn'); return false; }
     }
 
     function stopAccountListeners() { fbUnsubs.forEach(fn => { try { fn(); } catch (_) {} }); fbUnsubs = []; }
     function attachAccountListeners() {
-      stopAccountListeners();
-      if (!isFbAuthed()) return;
+      stopAccountListeners(); if (!isFbAuthed()) return;
       const fb = getFb(), { ref, onValue, query, orderByChild, limitToLast, update } = fb.fns, me = userState.authUid;
-      fbUnsubs.push(onValue(ref(fb.db, 'rooms'), (snap) => {
-        const data = snap.val() || {};
-        publicRooms = []; privateRooms = [];
-        Object.values(data).forEach(r => { if (r && r.id) (r.type === 'private' ? privateRooms : publicRooms).push(r); });
-        renderRoomsLists();
-      }));
+      fbUnsubs.push(onValue(ref(fb.db, 'rooms'), (snap) => { publicRooms = Object.values(snap.val() || {}).filter(r => r && r.id); renderRoomsLists(); }));
       fbUnsubs.push(onValue(ref(fb.db, 'roomPresence'), (snap) => { fbRoomPresence = snap.val() || {}; renderRoomsLists(); }));
       ['rankPoints', 'level', 'topMass'].forEach(key => {
         fbUnsubs.push(onValue(query(ref(fb.db, 'leaderboard'), orderByChild(key), limitToLast(30)), (snap) => {
-          const v = snap.val() || {};
-          fbLbParts[key] = Object.entries(v).map(([id, x]) => ({ ...x, authUid: id }));
-          const map = new Map();
-          Object.values(fbLbParts).forEach(list => list.forEach(x => { if (x && x.authUid) map.set(x.authUid, x); }));
-          fbRemoteLeaderboard = Array.from(map.values());
-          renderLeaderboard();
+          fbLbParts[key] = Object.entries(snap.val() || {}).map(([id, x]) => ({ ...x, authUid: id }));
+          const map = new Map(); Object.values(fbLbParts).forEach(list => list.forEach(x => { if (x?.authUid) map.set(x.authUid, x); }));
+          fbRemoteLeaderboard = Array.from(map.values()); renderLeaderboard();
         }));
       });
       fbUnsubs.push(onValue(ref(fb.db, `users/${me}/friendRequests`), (snap) => {
-        const v = snap.val() || {};
-        userState.friendRequests = Object.entries(v).map(([k, r]) => ({ authUid: k, uid: r?.uid || '', name: String(r?.name || 'Pemain'), level: Number(r?.level || 1) }));
+        userState.friendRequests = Object.entries(snap.val() || {}).map(([k, r]) => ({ authUid: k, name: String(r?.name || 'Pemain'), level: Number(r?.level || 1) }));
         renderFriendlist();
       }));
       fbUnsubs.push(onValue(ref(fb.db, `users/${me}/friendList`), (snap) => {
-        const v = snap.val() || {};
-        userState.friends = Object.entries(v).map(([k, f]) => ({ authUid: k, uid: f?.uid || '', name: String(f?.name || 'Teman'), level: Number(f?.level || 1) }));
+        userState.friends = Object.entries(snap.val() || {}).map(([k, f]) => ({ authUid: k, name: String(f?.name || 'Teman'), level: Number(f?.level || 1) }));
         const clean = {}; userState.friends.forEach(f => { clean[`users/${me}/sentRequests/${f.authUid}`] = null; });
         if (Object.keys(clean).length) update(ref(fb.db), clean).catch(() => {});
         renderFriendlist();
@@ -525,35 +383,33 @@
 
     async function handleLogin(provider) {
       const fb = getFb();
-      if (!fb || !fbConnected) { showToast('Wajib terhubung ke Firebase Realtime.', 'warn'); return; }
+      if (!fb || !fb.auth) { showToast('Firebase belum siap. Coba 1 detik lagi.', 'warn'); return; }
       const nick = (document.getElementById('login-nickname').value || '').trim();
-      if (provider === 'Guest') {
-        if (nick.length < 2) { showToast('Masukkan nama Guest (2–16 karakter).', 'warn'); return; }
-        pendingGuestName = nick.slice(0, 16);
-        await fb.signInGuest();
-      } else if (provider === 'Google') {
-        await fb.signInGoogle();
-      } else {
-        showToast(`Login ${provider} belum dikonfigurasi. Gunakan Google atau Guest.`, 'warn');
-      }
+      try {
+        if (provider === 'Guest') {
+          if (nick.length < 2) { showToast('Masukkan nama Guest minimal 2 karakter.', 'warn'); return; }
+          pendingGuestName = nick.slice(0, 16);
+          await fb.signInGuest();
+        } else if (provider === 'Google') {
+          await fb.signInGoogle();
+        } else {
+          showToast(`Login ${provider} belum aktif. Pakai Guest atau Google.`, 'warn');
+        }
+      } catch (err) { showToast(err?.message || 'Gagal login Firebase.', 'warn'); }
     }
 
-    window.onFirebaseAuthChanged = async function (account, providerHint = '') {
+    window.onFirebaseAuthChanged = async function (account) {
       if (!account) { stopAccountListeners(); leaveMatchPresence(); userState.isLoggedIn = false; userState.authUid = ''; if (!gameActive) switchView('view-login'); return; }
       const fb = getFb();
-      const snap = await fb.fns.get(fb.fns.ref(fb.db, `users/${account.uid}`));
-      const remote = snap.exists() ? snap.val() : {};
+      let remote = {};
+      try { const snap = await fb.fns.get(fb.fns.ref(fb.db, `users/${account.uid}`)); if (snap.exists()) remote = snap.val(); } catch (_) {}
       userState = {
-        isLoggedIn: true,
-        provider: providerHint || (account.isAnonymous ? 'Guest' : 'Google'),
-        authUid: account.uid,
-        uid: remote.uid || String(Math.floor(10000000 + Math.random() * 89999999)),
+        isLoggedIn: true, provider: account.isAnonymous ? 'Guest' : 'Google', authUid: account.uid,
         name: pendingGuestName || remote.name || account.displayName || `Player_${account.uid.slice(0, 5)}`,
         coins: Number(remote.coins ?? 300), xp: Number(remote.xp ?? 0), level: Number(remote.level ?? 1),
         topLevel: Number(remote.topLevel ?? 1), matches: Number(remote.matches ?? 0), topMass: Number(remote.topMass ?? 0),
-        rankPoints: Number(remote.rankPoints ?? 0), topRankPoints: Number(remote.topRankPoints ?? 0),
-        selectedSkinId: remote.selectedSkinId || 'free_1',
-        ownedSkins: Array.isArray(remote.ownedSkins) ? remote.ownedSkins : ['free_1', 'free_2', 'free_3', 'free_4'],
+        rankPoints: Number(remote.rankPoints ?? 0), selectedSkinId: remote.selectedSkinId || 'free_1',
+        ownedSkins: Array.isArray(remote.ownedSkins) ? remote.ownedSkins : ['free_1','free_2','free_3','free_4'],
         friends: [], friendRequests: []
       };
       pendingGuestName = '';
@@ -561,119 +417,63 @@
       attachAccountListeners();
       refreshLobbyUI();
       if (!gameActive) switchView('view-lobby');
-      showToast(`Online sebagai ${userState.name}`, 'success');
+      showToast(`Masuk sebagai ${userState.name}`, 'success');
     };
 
-    async function logoutAccount() {
-      leaveMatchPresence(); stopAccountListeners();
-      const fb = getFb(); if (fb) await fb.signOut().catch(() => {});
-      switchView('view-login');
-    }
-
+    async function logoutAccount() { leaveMatchPresence(); stopAccountListeners(); await getFb()?.signOut().catch(() => {}); switchView('view-login'); }
     function openEditNameModal() { document.getElementById('edit-name-input').value = userState.name; openModal('modal-edit-name'); }
     async function saveEditedName() {
       const val = (document.getElementById('edit-name-input').value || '').trim();
-      if (val.length < 2) { showToast('Nama minimal 2 karakter.', 'warn'); return; }
+      if (val.length < 2) return;
       userState.name = val.slice(0, 16); await syncUserToFirebase(); refreshLobbyUI(); closeModal('modal-edit-name');
     }
 
     function refreshLobbyUI() {
-      const r = getRankInfo(userState.rankPoints), peak = getRankInfo(userState.topRankPoints);
       document.getElementById('lobby-auth-badge').textContent = userState.provider;
       document.getElementById('lobby-coins').textContent = Number(userState.coins || 0).toLocaleString('id-ID');
       document.getElementById('profile-name').textContent = userState.name;
-      document.getElementById('profile-uid').textContent = userState.uid || '-';
       document.getElementById('profile-level').textContent = userState.level;
-      document.getElementById('hdr-level').textContent = userState.level;
-      const nx = getXpForNextLevel(userState.level), pct = Math.min(100, Math.round((userState.xp / nx) * 100));
-      document.getElementById('profile-xp').textContent = userState.xp; document.getElementById('profile-xp-next').textContent = nx;
-      document.getElementById('hdr-xp').textContent = userState.xp; document.getElementById('hdr-xp-next').textContent = nx;
-      document.getElementById('profile-xp-bar').style.width = `${Math.max(4, pct)}%`; document.getElementById('hdr-xp-bar').style.width = `${Math.max(4, pct)}%`;
-      document.getElementById('hdr-rank-tier').textContent = r.tier; document.getElementById('hdr-rank-rp').textContent = userState.rankPoints;
-      document.getElementById('hdr-rank-bar').style.width = `${Math.max(4, r.progress)}%`;
-      const emb = document.getElementById('profile-rank-emblem');
-      emb.textContent = r.tier; emb.style.backgroundColor = r.step.badgeBg; emb.style.color = r.step.badgeText;
+      document.getElementById('hdr-rank-tier').textContent = getRankInfo(userState.rankPoints).tier;
       document.getElementById('stat-matches').textContent = userState.matches;
       document.getElementById('stat-top-mass').textContent = Math.floor(userState.topMass).toLocaleString('id-ID');
-      document.getElementById('stat-top-rank').textContent = r.tier; document.getElementById('stat-rank-pts').textContent = userState.rankPoints;
-      document.getElementById('stat-peak-rank').textContent = peak.tier; document.getElementById('stat-top-level').textContent = `Lv. ${userState.topLevel}`;
+      document.getElementById('stat-rank-pts').textContent = userState.rankPoints;
+      document.getElementById('stat-top-level').textContent = `Lv. ${userState.topLevel}`;
+      const pct = Math.min(100, Math.round((userState.xp / getXpForNextLevel(userState.level)) * 100));
+      document.getElementById('profile-xp-bar').style.width = `${Math.max(4, pct)}%`;
       const c = document.getElementById('profile-skin-canvas').getContext('2d'), sk = getSkinById(userState.selectedSkinId);
       c.clearRect(0, 0, 76, 76); c.beginPath(); c.arc(38, 38, 30, 0, Math.PI * 2); c.fillStyle = sk.c1; c.fill();
-      renderLeaderboard(); renderRoomsLists(); renderFriendlist(); renderLobbyQuickSkins();
+      renderLeaderboard(); renderRoomsLists(); renderFriendlist();
     }
 
     function switchLeaderboardTab(tab) {
       currentLbTab = tab;
-      ['rank', 'level', 'mass'].forEach(t => {
-        document.getElementById(`lb-tab-${t}`).className = t === tab ? 'py-2 rounded-xl text-xs font-bold bg-cream-card' : 'py-2 rounded-xl text-xs font-semibold text-cream-muted';
-      });
+      ['rank', 'level', 'mass'].forEach(t => { document.getElementById(`lb-tab-${t}`).className = t === tab ? 'py-2 rounded-xl text-xs font-bold bg-cream-card cursor-pointer' : 'py-2 rounded-xl text-xs font-semibold text-cream-muted cursor-pointer'; });
       renderLeaderboard();
     }
-
     function renderLeaderboard() {
       const box = document.getElementById('leaderboard-list');
       const list = [...fbRemoteLeaderboard].sort((a, b) => currentLbTab === 'level' ? (b.level || 0) - (a.level || 0) : currentLbTab === 'mass' ? (b.topMass || 0) - (a.topMass || 0) : (b.rankPoints || 0) - (a.rankPoints || 0));
-      if (!list.length) { box.innerHTML = '<div class="text-xs text-cream-muted text-center py-4">Menunggu pemain online di Firebase...</div>'; return; }
-      box.innerHTML = list.slice(0, 10).map((item, i) => {
-        const m = currentLbTab === 'level' ? `Lv. ${item.level || 1}` : currentLbTab === 'mass' ? `${Number(item.topMass || 0).toLocaleString('id-ID')}` : `${getRankInfo(item.rankPoints).tier} (${item.rankPoints || 0})`;
-        return `<div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs"><span class="font-bold truncate">${i + 1}. ${esc(item.name)}</span><span class="font-bold no-wrap-badge">${esc(m)}</span></div>`;
-      }).join('');
+      box.innerHTML = list.length ? list.slice(0, 10).map((item, i) => `<div class="flex items-center justify-between px-3 py-2 rounded-2xl bg-cream-bg border border-cream-border text-xs"><span class="font-bold truncate">${i + 1}. ${esc(item.name)}</span><span class="font-bold no-wrap-badge">${currentLbTab === 'level' ? `Lv.${item.level || 1}` : currentLbTab === 'mass' ? (item.topMass || 0) : `${item.rankPoints || 0} RXP`}</span></div>`).join('') : '<div class="text-xs text-cream-muted text-center py-4">Menunggu data Firebase...</div>';
     }
 
     async function createPublicRoom() {
-      if (!isFbAuthed() || !fbConnected) { showToast('Wajib online.', 'warn'); return; }
+      if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
       const fb = getFb(), name = (document.getElementById('custom-public-name').value || `Arena_${Date.now().toString().slice(-4)}`).slice(0, 22);
       const id = `pub_${Date.now().toString(36)}`;
-      await fb.fns.set(fb.fns.ref(fb.db, `rooms/${id}`), { id, name, type: 'public', capacity: Number(document.getElementById('custom-public-cap').value || 24), hostUid: userState.authUid, createdAt: Date.now() });
+      await fb.fns.set(fb.fns.ref(fb.db, `rooms/${id}`), { id, name, type: 'public', hostUid: userState.authUid, createdAt: Date.now() });
       closeModal('modal-rooms'); startMatch({ id, name, type: 'public' });
     }
-
-    async function createPrivateRoomAndJoin() {
-      if (!isFbAuthed() || !fbConnected) { showToast('Wajib online.', 'warn'); return; }
-      const fb = getFb(), name = (document.getElementById('private-room-name-input').value || `Private_${Date.now().toString().slice(-4)}`).slice(0, 22);
-      const pw = (document.getElementById('private-password-input').value || '').trim();
-      if (pw.length < 3) { showToast('Password minimal 3 karakter.', 'warn'); return; }
-      const id = `priv_${Date.now().toString(36)}`, passHash = await hashRoomPassword(id, pw);
-      await fb.fns.set(fb.fns.ref(fb.db, `rooms/${id}`), { id, name, type: 'private', capacity: 16, passHash, hostUid: userState.authUid, createdAt: Date.now() });
-      closeModal('modal-rooms'); startMatch({ id, name, type: 'private' });
-    }
-
-    function promptJoinPrivate(room) { pendingPrivateRoom = room; document.getElementById('pw-modal-title').textContent = room.name; document.getElementById('pw-join-input').value = ''; document.getElementById('pw-join-error').classList.add('hidden'); openModal('modal-private-password'); }
-    async function confirmPrivateRoomPassword() {
-      if (!pendingPrivateRoom) return;
-      const h = await hashRoomPassword(pendingPrivateRoom.id, (document.getElementById('pw-join-input').value || '').trim());
-      if (h !== pendingPrivateRoom.passHash) { document.getElementById('pw-join-error').classList.remove('hidden'); return; }
-      const room = pendingPrivateRoom; pendingPrivateRoom = null; closeModal('modal-private-password'); startMatch({ id: room.id, name: room.name, type: 'private' });
-    }
-
     function renderRoomsLists() {
-      const all = [...publicRooms, ...privateRooms];
-      const html = all.length ? all.map(r => {
-        const count = Object.keys(fbRoomPresence[r.id] || {}).length;
-        return `<div class="bg-cream-bg border border-cream-border rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-xs truncate">${esc(r.name)}</div><div class="text-[10px] text-cream-muted">${r.type === 'private' ? 'Private' : 'Publik'} • ${count} online</div></div><button data-room-id="${esc(r.id)}" class="join-room-btn px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-[11px] font-bold">Masuk</button></div>`;
-      }).join('') : '<div class="text-xs text-cream-muted col-span-full">Belum ada room aktif di Firebase.</div>';
-      document.getElementById('lobby-quick-rooms').innerHTML = html;
-      document.getElementById('public-rooms-list').innerHTML = html;
-      document.querySelectorAll('.join-room-btn').forEach(btn => {
-        btn.onclick = () => {
-          const r = all.find(x => x.id === btn.dataset.roomId);
-          if (!r) return; closeModal('modal-rooms');
-          if (r.type === 'private') promptJoinPrivate(r); else startMatch({ id: r.id, name: r.name, type: 'public' });
-        };
-      });
+      const html = publicRooms.length ? publicRooms.map(r => `<div class="bg-cream-bg border border-cream-border rounded-2xl p-3 flex items-center justify-between gap-2"><div class="min-w-0"><div class="font-bold text-xs truncate">${esc(r.name)}</div><div class="text-[10px] text-cream-muted">${Object.keys(fbRoomPresence[r.id] || {}).length} online</div></div><button type="button" data-id="${esc(r.id)}" class="join-room-btn px-3 py-1.5 rounded-xl bg-cream-charcoal text-white text-[11px] font-bold cursor-pointer">Masuk</button></div>`).join('') : '<div class="text-xs text-cream-muted col-span-full">Belum ada room.</div>';
+      document.getElementById('lobby-quick-rooms').innerHTML = html; document.getElementById('public-rooms-list').innerHTML = html;
+      document.querySelectorAll('.join-room-btn').forEach(btn => { btn.onclick = () => { const r = publicRooms.find(x => x.id === btn.dataset.id); if (r) { closeModal('modal-rooms'); startMatch(r); } }; });
     }
 
-    function renderLobbyQuickSkins() {
-      document.getElementById('lobby-quick-skins').innerHTML = SKINS_CATALOG.slice(0, 4).map(s => `<button onclick="openModal('modal-skins')" class="bg-cream-bg border border-cream-border rounded-2xl p-2 flex flex-col items-center gap-1"><div class="w-9 h-9 rounded-full" style="background:linear-gradient(135deg,${s.c1},${s.c2})"></div><span class="text-[10px] font-bold truncate w-full">${esc(s.name)}</span></button>`).join('');
-    }
-    function filterSkins(cat) { activeSkinFilter = cat; renderSkinsGrid(); }
     function renderSkinsGrid() {
       const grid = document.getElementById('skins-grid');
-      const items = SKINS_CATALOG.filter(s => activeSkinFilter === 'all' || s.category === activeSkinFilter);
-      grid.innerHTML = items.map(s => {
-        const owned = userState.ownedSkins.includes(s.id) || userState.level >= s.unlockLevel;
-        const equipped = userState.selectedSkinId === s.id;
-        return `<div class="bg-cream-card border ${equipped ? 'border-2 border-cream-coral' : 'border-cream-border'} rounded-2xl p-3 flex flex-col items-center gap-2"><div class="w-12 h-12 rounded-full" style="background:linear-gradient(135deg,${s.c1},${s.c2})"></div><div class="text-xs font-bold truncate w-full text-center">${esc(s.name)}</div><button data-skin="${s.id}" class="skin-act w-full py-1.5 rounded-xl text-[11px] font-bold ${equipped ? 'bg-cream-coral/20' : owned ? 'bg-cream-charcoal text-white' : 'bg-cream-gold'}">${equipped ? 'Dipakai' : owned ? 'Pakai' : `Beli ${s.price}`}</button></div>`;
+      grid.innerHTML = SKINS_CATALOG.map(s => {
+        const owned = userState.ownedSkins.includes(s.id) || userState.level >= s.unlockLevel, eq = userState.selectedSkinId === s.id;
+        return `<div class="bg-cream-card border ${eq ? 'border-2 border-cream-coral' : 'border-cream-border'} rounded-2xl p-3 flex flex-col items-center gap-2"><div class="w-12 h-12 rounded-full" style="background:linear-gradient(135deg,${s.c1},${s.c2})"></div><div class="text-xs font-bold truncate w-full text-center">${esc(s.name)}</div><button type="button" data-skin="${s.id}" class="skin-act w-full py-1.5 rounded-xl text-[11px] font-bold cursor-pointer ${eq ? 'bg-cream-coral/20' : owned ? 'bg-cream-charcoal text-white' : 'bg-cream-gold'}">${eq ? 'Dipakai' : owned ? 'Pakai' : `Beli ${s.price}`}</button></div>`;
       }).join('');
       grid.querySelectorAll('.skin-act').forEach(btn => {
         btn.onclick = async () => {
@@ -685,39 +485,32 @@
     }
 
     async function handleAddFriend() {
-      if (!isFbAuthed() || !fbConnected) { showToast('Wajib online.', 'warn'); return; }
+      if (!isFbAuthed()) return;
       const q = (document.getElementById('add-friend-input').value || '').trim(); if (!q) return;
-      const fb = getFb();
-      const field = /^\d{8}$/.test(q) ? 'uid' : 'name';
-      const snap = await fb.fns.get(fb.fns.query(fb.fns.ref(fb.db, 'publicDirectory/players'), fb.fns.orderByChild(field), fb.fns.equalTo(q)));
-      const hits = Object.values(snap.val() || {}).filter(p => p.authUid !== userState.authUid);
-      if (!hits.length) { showToast('Pemain tidak ditemukan.', 'warn'); return; }
-      const target = hits[0];
-      await fb.fns.update(fb.fns.ref(fb.db), {
-        [`users/${target.authUid}/friendRequests/${userState.authUid}`]: { authUid: userState.authUid, uid: userState.uid, name: userState.name, level: userState.level },
-        [`users/${userState.authUid}/sentRequests/${target.authUid}`]: true
-      });
-      document.getElementById('add-friend-input').value = ''; showToast(`Permintaan terkirim ke ${target.name}`, 'success');
+      const fb = getFb(), snap = await fb.fns.get(fb.fns.query(fb.fns.ref(fb.db, 'publicDirectory/players'), fb.fns.orderByChild('name'), fb.fns.equalTo(q)));
+      const target = Object.values(snap.val() || {}).find(p => p.authUid !== userState.authUid);
+      if (!target) { showToast('Pemain tidak ditemukan.', 'warn'); return; }
+      await fb.fns.update(fb.fns.ref(fb.db), { [`users/${target.authUid}/friendRequests/${userState.authUid}`]: { authUid: userState.authUid, name: userState.name, level: userState.level }, [`users/${userState.authUid}/sentRequests/${target.authUid}`]: true });
+      document.getElementById('add-friend-input').value = ''; showToast('Permintaan terkirim.', 'success');
     }
     async function acceptFriend(senderUid, name, level) {
       const fb = getFb(), me = userState.authUid;
       await fb.fns.update(fb.fns.ref(fb.db), { [`users/${me}/friendList/${senderUid}`]: { authUid: senderUid, name, level }, [`users/${senderUid}/friendList/${me}`]: { authUid: me, name: userState.name, level: userState.level }, [`users/${me}/friendRequests/${senderUid}`]: null });
     }
-    async function rejectFriend(senderUid) { const fb = getFb(); await fb.fns.remove(fb.fns.ref(fb.db, `users/${userState.authUid}/friendRequests/${senderUid}`)); }
+    async function rejectFriend(senderUid) { await getFb().fns.remove(getFb().fns.ref(getFb().db, `users/${userState.authUid}/friendRequests/${senderUid}`)); }
     function renderFriendlist() {
       document.getElementById('friend-requests-count').textContent = userState.friendRequests.length;
-      document.getElementById('friendlist-count-badge').textContent = `${userState.friends.length} Teman`;
-      document.getElementById('friend-requests-list').innerHTML = userState.friendRequests.map(r => `<div class="flex items-center justify-between gap-1 bg-cream-card p-2 rounded-xl border border-cream-border text-[11px]"><span class="truncate font-bold">${esc(r.name)}</span><div class="flex gap-1"><button onclick="acceptFriend('${esc(r.authUid)}','${esc(r.name)}',${Number(r.level || 1)})" class="px-2 py-0.5 rounded bg-cream-sage text-white font-bold">Terima</button><button onclick="rejectFriend('${esc(r.authUid)}')" class="px-2 py-0.5 rounded bg-cream-soft font-bold">Tolak</button></div></div>`).join('') || '<div class="text-[11px] text-cream-muted">Kosong</div>';
+      document.getElementById('friendlist-count-badge').textContent = userState.friends.length;
+      document.getElementById('friend-requests-list').innerHTML = userState.friendRequests.map(r => `<div class="flex items-center justify-between gap-1 bg-cream-card p-2 rounded-xl border border-cream-border text-[11px]"><span class="truncate font-bold">${esc(r.name)}</span><div class="flex gap-1"><button type="button" onclick="acceptFriend('${esc(r.authUid)}','${esc(r.name)}',${Number(r.level || 1)})" class="px-2 py-0.5 rounded bg-cream-sage text-white font-bold cursor-pointer">Ya</button><button type="button" onclick="rejectFriend('${esc(r.authUid)}')" class="px-2 py-0.5 rounded bg-cream-soft font-bold cursor-pointer">X</button></div></div>`).join('') || '<div class="text-[11px] text-cream-muted">Kosong</div>';
       document.getElementById('friends-active-list').innerHTML = userState.friends.map(f => `<div class="bg-cream-card p-2 rounded-xl border border-cream-border text-[11px] font-bold truncate">${esc(f.name)} (Lv.${f.level})</div>`).join('') || '<div class="text-[11px] text-cream-muted">Belum ada teman</div>';
     }
 
-    function selectQuickMode(mode) { activeModeType = mode; document.getElementById('selected-mode-badge').textContent = mode === 'ranked' ? 'Ranked • 15m' : 'Public • Auto Room'; }
+    function selectQuickMode(mode) { activeModeType = mode; document.getElementById('selected-mode-badge').textContent = mode === 'ranked' ? 'Ranked' : 'Public • Auto Room'; }
     async function handlePlayButton() {
-      if (!isFbAuthed() || !fbConnected) { showToast('Wajib online.', 'warn'); return; }
-      if (activeModeType === 'ranked') { startMatch({ id: 'ranked_br_global', name: 'Ranked Battle Royale', type: 'ranked' }); return; }
-      const target = publicRooms[0] || { id: 'pub_default', name: 'Arena Publik Utama', type: 'public' };
-      if (!publicRooms.length) await getFb().fns.set(getFb().fns.ref(getFb().db, `rooms/${target.id}`), { id: target.id, name: target.name, type: 'public', capacity: 24, hostUid: userState.authUid, createdAt: Date.now() });
-      startMatch(target);
+      if (!isFbAuthed()) { showToast('Login dulu.', 'warn'); return; }
+      const room = activeModeType === 'ranked' ? { id: 'ranked_br_global', name: 'Ranked Battle Royale', type: 'ranked' } : (publicRooms[0] || { id: 'pub_default', name: 'Arena Publik Utama', type: 'public' });
+      if (!publicRooms.length && room.type === 'public') await getFb().fns.set(getFb().fns.ref(getFb().db, `rooms/${room.id}`), { id: room.id, name: room.name, type: 'public', hostUid: userState.authUid, createdAt: Date.now() });
+      startMatch(room);
     }
 
     function leaveMatchPresence() {
@@ -731,7 +524,6 @@
       }
       fbPresenceRoomId = ''; fbRemotePlayers = {};
     }
-
     function joinMatchPresence(roomId) {
       leaveMatchPresence(); if (!isFbAuthed()) return;
       const fb = getFb(), me = userState.authUid; fbPresenceRoomId = roomId; fbPresenceSeq = 0;
@@ -739,8 +531,7 @@
       fb.fns.onDisconnect(pRef).remove(); fb.fns.onDisconnect(lRef).remove(); fb.fns.onDisconnect(iRef).remove();
       fb.fns.set(lRef, { name: userState.name, t: Date.now() });
       fbPresenceUnsubs.push(fb.fns.onValue(fb.fns.ref(fb.db, `matches/${roomId}/players`), (snap) => {
-        const val = snap.val() || {}, next = {};
-        for (const [uid, p] of Object.entries(val)) if (uid !== me && Array.isArray(p?.cells)) next[uid] = p;
+        const next = {}; for (const [uid, p] of Object.entries(snap.val() || {})) if (uid !== me && Array.isArray(p?.cells)) next[uid] = p;
         fbRemotePlayers = next;
       }));
       fbPresenceUnsubs.push(fb.fns.onChildAdded(iRef, (snap) => {
@@ -752,7 +543,6 @@
         } else if (msg.type === 'gain' && session.playerCells.length) { session.playerCells[0].mass += Math.min(20000, Number(msg.mass || 0)); if (msg.final) session.kills += 1; }
       }));
     }
-
     function pushMatchPresence() {
       if (!fbPresenceRoomId || !gameActive || !session || !isFbAuthed()) return;
       const now = performance.now(); if (now - fbLastPushAt < 120) return; fbLastPushAt = now;
@@ -764,27 +554,20 @@
 
     const gameCanvas = document.getElementById('game-canvas'), gctx = gameCanvas.getContext('2d');
     const inputState = { joyActive: false, joyTouchId: null, joyDx: 0, joyDy: 0, keys: {} };
-
     function startMatch(room) {
       switchView('view-game');
       const sx = 400 + Math.random() * (WORLD_SIZE - 800), sy = 400 + Math.random() * (WORLD_SIZE - 800);
-      session = { room, startTime: performance.now(), peakMass: 35, kills: 0, camera: { x: sx, y: sy }, playerCells: [{ id: 'p_0', x: sx, y: sy, vx: 0, vy: 0, glide: 0, mass: 35 }], foods: Array.from({ length: FOOD_TARGET }, () => ({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, mass: 1.5, color: '#E8996B' })) };
+      session = { room, peakMass: 35, kills: 0, camera: { x: sx, y: sy }, playerCells: [{ id: 'p_0', x: sx, y: sy, vx: 0, vy: 0, glide: 0, mass: 35 }], foods: Array.from({ length: FOOD_TARGET }, () => ({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, mass: 1.5, color: '#E8996B' })) };
       document.getElementById('hud-room-name').textContent = room.name;
-      joinMatchPresence(room.id);
-      gameActive = true; lastFrameTime = performance.now(); cancelAnimationFrame(gameLoopId); gameLoopId = requestAnimationFrame(gameLoop);
+      joinMatchPresence(room.id); gameActive = true; lastFrameTime = performance.now(); cancelAnimationFrame(gameLoopId); gameLoopId = requestAnimationFrame(gameLoop);
     }
-
     function triggerSplit() {
       if (!gameActive || !session || session.playerCells.length >= 16) return;
       const mag = Math.hypot(inputState.joyDx, inputState.joyDy) || 1, dx = inputState.joyDx / mag, dy = inputState.joyDy / mag, added = [];
       for (const c of session.playerCells) if (c.mass >= 36) { c.mass /= 2; added.push({ id: `p_${Math.random().toString(36).slice(2, 7)}`, x: c.x + dx * 30, y: c.y + dy * 30, vx: dx * 450, vy: dy * 450, glide: 1.4, mass: c.mass }); }
       session.playerCells.push(...added);
     }
-    function triggerEject() {
-      if (!gameActive || !session) return;
-      const mag = Math.hypot(inputState.joyDx, inputState.joyDy) || 1, dx = inputState.joyDx / mag, dy = inputState.joyDy / mag;
-      for (const c of session.playerCells) if (c.mass >= 32) c.mass -= 12;
-    }
+    function triggerEject() { if (!gameActive || !session) return; for (const c of session.playerCells) if (c.mass >= 32) c.mass -= 12; }
 
     function gameLoop(now) {
       if (!gameActive || !session) return;
@@ -812,18 +595,12 @@
       pushMatchPresence();
       gctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height); gctx.save();
       gctx.translate(gameCanvas.width / 2 - session.camera.x, gameCanvas.height / 2 - session.camera.y);
-      gctx.strokeStyle = '#E5DDD0'; gctx.lineWidth = 1;
-      for (let x = 0; x <= WORLD_SIZE; x += 80) { gctx.beginPath(); gctx.moveTo(x, 0); gctx.lineTo(x, WORLD_SIZE); gctx.stroke(); }
-      for (let y = 0; y <= WORLD_SIZE; y += 80) { gctx.beginPath(); gctx.moveTo(0, y); gctx.lineTo(WORLD_SIZE, y); gctx.stroke(); }
       gctx.strokeStyle = '#E8996B'; gctx.lineWidth = 8; gctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
       for (const f of session.foods) { gctx.beginPath(); gctx.arc(f.x, f.y, 5, 0, Math.PI * 2); gctx.fillStyle = f.color; gctx.fill(); }
       for (const rp of Object.values(fbRemotePlayers)) { const sk = getSkinById(rp.skinId); for (const rc of (rp.cells || [])) { gctx.beginPath(); gctx.arc(rc.x, rc.y, massToRadius(rc.mass), 0, Math.PI * 2); gctx.fillStyle = sk.c1; gctx.fill(); gctx.fillStyle = '#fff'; gctx.font = 'bold 13px Inter'; gctx.textAlign = 'center'; gctx.fillText(rp.name, rc.x, rc.y); } }
       const mySk = getSkinById(userState.selectedSkinId);
       for (const c of session.playerCells) { gctx.beginPath(); gctx.arc(c.x, c.y, massToRadius(c.mass), 0, Math.PI * 2); gctx.fillStyle = mySk.c1; gctx.fill(); gctx.fillStyle = '#fff'; gctx.font = 'bold 14px Inter'; gctx.textAlign = 'center'; gctx.fillText(userState.name, c.x, c.y); }
       gctx.restore();
-      const mm = document.getElementById('minimap-canvas').getContext('2d'); mm.clearRect(0, 0, 92, 92); mm.fillStyle = '#FAF6F0'; mm.fillRect(0, 0, 92, 92);
-      for (const rp of Object.values(fbRemotePlayers)) if (rp.cells?.[0]) { mm.beginPath(); mm.arc((rp.cells[0].x / WORLD_SIZE) * 92, (rp.cells[0].y / WORLD_SIZE) * 92, 3, 0, Math.PI * 2); mm.fillStyle = '#7FB69E'; mm.fill(); }
-      for (const c of session.playerCells) { mm.beginPath(); mm.arc((c.x / WORLD_SIZE) * 92, (c.y / WORLD_SIZE) * 92, 3.5, 0, Math.PI * 2); mm.fillStyle = '#E8996B'; mm.fill(); }
       const lb = [{ name: userState.name, mass: totalMass }, ...Object.values(fbRemotePlayers).map(p => ({ name: p.name, mass: (p.cells || []).reduce((s, x) => s + (x.mass || 0), 0) }))].sort((a, b) => b.mass - a.mass);
       document.getElementById('hud-live-lb').innerHTML = lb.slice(0, 5).map((x, i) => `<div class="flex justify-between"><span>${i + 1}. ${esc(x.name)}</span><span>${Math.floor(x.mass)}</span></div>`).join('');
       gameLoopId = requestAnimationFrame(gameLoop);
@@ -831,17 +608,13 @@
 
     async function exitCurrentMatch() {
       if (!gameActive || !session) return; gameActive = false; cancelAnimationFrame(gameLoopId);
-      const peak = Math.floor(session.peakMass), earnedCoins = session.room.type === 'private' ? 0 : Math.min(180, Math.floor(peak * 0.12 + session.kills * 15));
-      const earnedXp = session.room.type === 'private' ? 0 : Math.min(200, 20 + session.kills * 25 + Math.floor(peak * 0.04));
+      const peak = Math.floor(session.peakMass), earnedCoins = Math.min(180, Math.floor(peak * 0.12 + session.kills * 15)), earnedXp = Math.min(200, 20 + session.kills * 25 + Math.floor(peak * 0.04));
       userState.matches += 1; if (peak > userState.topMass) userState.topMass = peak; userState.coins += earnedCoins; userState.xp += earnedXp;
-      if (session.room.type === 'ranked') { userState.rankPoints += 20 + session.kills * 15; if (userState.rankPoints > userState.topRankPoints) userState.topRankPoints = userState.rankPoints; }
-      while (userState.xp >= getXpForNextLevel(userState.level) && userState.level < MAX_PLAYER_LEVEL) { userState.xp -= getXpForNextLevel(userState.level); userState.level += 1; if (userState.level > userState.topLevel) userState.topLevel = userState.level; }
+      if (session.room.type === 'ranked') userState.rankPoints += 20 + session.kills * 15;
+      while (userState.xp >= getXpForNextLevel(userState.level) && userState.level < 1000) { userState.xp -= getXpForNextLevel(userState.level); userState.level += 1; if (userState.level > userState.topLevel) userState.topLevel = userState.level; }
       leaveMatchPresence(); await syncUserToFirebase(); session = null; refreshLobbyUI(); switchView('view-lobby');
-      document.getElementById('result-title').textContent = 'Pertandingan Selesai'; document.getElementById('res-mass').textContent = peak.toLocaleString('id-ID');
-      document.getElementById('res-coins').textContent = `+${earnedCoins}`; document.getElementById('res-xp').textContent = `+${earnedXp}`; openModal('modal-result');
+      document.getElementById('res-mass').textContent = peak.toLocaleString('id-ID'); document.getElementById('res-coins').textContent = `+${earnedCoins}`; document.getElementById('res-xp').textContent = `+${earnedXp}`; openModal('modal-result');
     }
-    function closeResultModal() { closeModal('modal-result'); }
-    async function toggleFullscreenLandscape() { try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); } catch (_) {} }
 
     const joyZone = document.getElementById('joystick-zone'), joyKnob = document.getElementById('joystick-knob');
     function updateJoy(cx, cy) { const r = joyZone.getBoundingClientRect(); let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2); const maxR = 42, d = Math.hypot(dx, dy); if (d > maxR) { dx = (dx / d) * maxR; dy = (dy / d) * maxR; } joyKnob.style.transform = `translate3d(${dx}px,${dy}px,0)`; inputState.joyDx = dx / maxR; inputState.joyDy = dy / maxR; }
@@ -854,13 +627,12 @@
     window.addEventListener('keyup', e => { inputState.keys[e.code] = false; });
 
     const amb = document.getElementById('ambient-canvas'), actx = amb.getContext('2d');
-    const orbs = Array.from({ length: 14 }, () => ({ x: Math.random() * 1200, y: Math.random() * 800, r: 20 + Math.random() * 35, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35, c: 'rgba(232,153,107,0.16)' }));
+    const orbs = Array.from({ length: 12 }, () => ({ x: Math.random() * 1200, y: Math.random() * 800, r: 20 + Math.random() * 35, vx: (Math.random() - 0.5) * 0.3, vy: (Math.random() - 0.5) * 0.3, c: 'rgba(232,153,107,0.16)' }));
     (function drawAmb() { amb.width = window.innerWidth; amb.height = window.innerHeight; actx.clearRect(0, 0, amb.width, amb.height); for (const o of orbs) { o.x = (o.x + o.vx + amb.width) % amb.width; o.y = (o.y + o.vy + amb.height) % amb.height; actx.beginPath(); actx.arc(o.x, o.y, o.r, 0, Math.PI * 2); actx.fillStyle = o.c; actx.fill(); } requestAnimationFrame(drawAmb); })();
 
     window.onFirebaseModuleReady = () => {
       const fb = getFb(); setFirebaseStatusBadge('connecting');
       fb.fns.onValue(fb.fns.ref(fb.db, '.info/connected'), (snap) => { fbConnected = Boolean(snap.val()); setFirebaseStatusBadge(fbConnected ? 'online' : 'offline'); });
-      fb.fns.onValue(fb.fns.ref(fb.db, '.info/serverTimeOffset'), (snap) => { fbOffset = Number(snap.val()) || 0; });
     };
     switchView('view-login');
   </script>
