@@ -1445,6 +1445,27 @@
       friendRequests: []
     };
 
+    // Pelaporan error di layar: kalau ada tombol yang tidak merespons, pesan error muncul di sini.
+    (function installErrorBanner() {
+      let shown = 0;
+      function show(msg) {
+        try {
+          if (shown >= 3) return;
+          shown++;
+          const el = document.createElement('div');
+          el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7a1f1f;color:#fff;font:12px/1.4 monospace;padding:10px 12px;border-radius:12px;white-space:pre-wrap;word-break:break-word;max-height:35vh;overflow:auto';
+          el.textContent = 'Error: ' + msg + '\n(ketuk untuk menutup)';
+          el.onclick = () => el.remove();
+          (document.body || document.documentElement).appendChild(el);
+        } catch (_) {}
+      }
+      window.addEventListener('error', (e) => show((e.message || 'tidak diketahui') + (e.filename ? '\n' + String(e.filename).split('/').pop() + ':' + e.lineno + ':' + e.colno : '')));
+      window.addEventListener('unhandledrejection', (e) => {
+        const r = e && e.reason;
+        show('Promise ditolak: ' + ((r && (r.code || r.message)) || String(r)));
+      });
+    })();
+
     // Aturan di dalam room. Angka ini harus sama dengan batas di Firebase Rules.
     const MAX_PLAYER_MASS = 100000;   // massa total maksimum satu pemain di room
     const MAX_PLAYER_CELLS = 9;       // maksimum pecahan sel
@@ -1718,25 +1739,4 @@
       }
       const hits = pick((await get(query(dir, orderByChild('name'), equalTo(needle)))).val());
       if (hits.length === 1) return { status: 'ok', target: hits[0] };
-      if (hits.length > 1) return { status: 'ambiguous' };
-      return { status: 'not_found' };
-    }
-
-    async function sendRealFriendRequest(targetNameOrUid) {
-      if (!isFbAuthed()) {
-        showToast('Login Firebase belum aktif. Keluar lalu login kembali.', 'warn'); return false;
-      }
-      const fb = getFb();
-      try {
-        const { ref, update } = fb.fns;
-        const found = await findPlayerInDirectory(targetNameOrUid);
-        if (found.status === 'ambiguous') { showToast('Ada beberapa pemain dengan nama itu. Gunakan UID 8 digit.', 'warn'); return false; }
-        if (found.status !== 'ok') { showToast('Pemain tidak ditemukan. Pastikan teman sudah pernah login.', 'warn'); return false; }
-        const target = found.target;
-        if (userState.friends.some(f => f.authUid === target.authUid)) { showToast(`${target.name} sudah ada di daftar teman`, 'info'); return false; }
-        if (userState.friendRequests.some(r => r.authUid === target.authUid)) {
-          await acceptFriendRequest(target.authUid); return true;
-        }
-        const me = userState.authUid;
-        await update(ref(fb.db), {
-          [`users/${target.authUid}/friendRequests/${me}`]: { ...myFriendPro
+      if (hits.length > 1) return { status: 'ambiguous' 
