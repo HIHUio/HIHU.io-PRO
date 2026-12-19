@@ -1193,7 +1193,6 @@
        ========================================================= -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCustomToken, signInAnonymously, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import {
       getDatabase,
@@ -1235,7 +1234,10 @@
       fbApp = initializeApp(firebaseConfig);
       fbDb = getDatabase(fbApp);
       fbAuth = getAuth(fbApp);
-      try { fbAnalytics = getAnalytics(fbApp); } catch (_) {}
+      // Analytics bersifat opsional: bila diblokir (ad-blocker / Brave Shields) login dan database tetap jalan.
+      import("https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js")
+        .then((m) => { try { fbAnalytics = m.getAnalytics(fbApp); if (window.fbRealtime) window.fbRealtime.analytics = fbAnalytics; } catch (_) {} })
+        .catch(() => {});
     } catch (err) {
       console.warn('Firebase init fallback:', err);
     }
@@ -1737,6 +1739,4 @@
         const hits = pick((await get(query(dir, orderByChild('uid'), equalTo(needle)))).val());
         if (hits.length) return { status: 'ok', target: hits[0] };
       }
-      const hits = pick((await get(query(dir, orderByChild('name'), equalTo(needle)))).val());
-      if (hits.length === 1) return { status: 'ok', target: hits[0] };
-      if (hits.length > 1) return { status: 'ambiguous' 
+      const hit
